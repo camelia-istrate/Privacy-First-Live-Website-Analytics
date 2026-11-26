@@ -3,11 +3,33 @@
 
 ## 1. Descrierea proiectului
 
-Proiectul constă în dezvoltarea unei platforme de web analytics, destinată în principal afacerilor mici, care permite monitorizarea traficului și analiza comportamentului vizitatorilor unui website în timp real, fără colectarea datelor personale de identificare.
+### 1.1. Problema identificată
 
-Practic, ne propunem să dezvoltăm o alternativă simplificată la Google Analytics, având ca surse de inspirație platforme precum Plausible și Umami, dar punând accent pe simplitate, accesibilitate și confidențialitate.
+Afacerile mici au nevoie să înțeleagă modul în care vizitatorii interacționează cu website-urile lor pentru a îmbunătăți experiența utilizatorilor și a crește rata de conversie. Cu toate acestea, platformele tradiționale de web analytics pot fi dificil de configurat, prea complexe în raport cu nevoile acestor afaceri și pot colecta mai multe date despre vizitatori decât este necesar.
 
-Platforma va permite proprietarului unui website să înțeleagă modul în care vizitatorii interacționează cu acesta, să identifice paginile populare, să analizeze sursele de trafic și să descopere eventualele probleme din procesul de conversie.
+De exemplu, proprietarul unui magazin online poate avea mulți vizitatori, dar puține comenzi, fără să știe în ce etapă a procesului de cumpărare aceștia abandonează website-ul.
+
+### 1.2. Soluția propusă
+
+Propunem dezvoltarea unei platforme **Privacy-First Live Website Analytics**, care oferă o alternativă simplificată la platformele tradiționale de analytics, concentrându-se pe trei aspecte principale: simplitate, confidențialitate și monitorizare în timp real.
+
+Platforma va permite:
+
+- Monitorizarea traficului și a accesărilor paginilor.
+- Identificarea surselor de trafic (referrers).
+- Analizarea traseelor de navigare (navigation paths).
+- Identificarea etapelor de abandon și a ratelor de conversie (conversion funnels).
+- Vizualizarea statisticilor în timp real.
+
+Soluția va utiliza un script JavaScript reutilizabil, integrabil în website-uri existente, un backend pentru colectarea și procesarea evenimentelor, o bază de date și un dashboard interactiv.
+
+Colectarea datelor se va realiza fără stocarea adreselor IP, a datelor personale de identificare sau utilizarea identificatorilor permanenți ai vizitatorilor.
+
+### 1.3. Demonstrarea soluției
+
+Pentru testarea și prezentarea platformei, vom dezvolta un magazin online fictiv. Pe măsură ce vizitatorii navighează, vizualizează produse, adaugă produse în coș sau finalizează comenzi simulate, statisticile din dashboard se vor actualiza automat.
+
+**Obiectivul proiectului este de a permite proprietarilor de website-uri să înțeleagă ce fac vizitatorii, fără a fi necesar să știe cine sunt aceștia.**
 
 ## 2. Funcționalitățile principale
 
