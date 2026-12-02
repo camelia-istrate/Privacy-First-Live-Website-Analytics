@@ -12,6 +12,11 @@ M0 — Foundation & Architecture
   - Added the modular folder structure, environment configuration, and shared API client.
   - Configured ESLint and Prettier.
 
+- **M0-P2-02 — Shared Dashboard Layout** (P2) — merged into `develop` in PR #[numărul PR-ului].
+  - Added shared dashboard navigation and layout.
+  - Added placeholder pages for the planned dashboard routes.
+  - Added reusable statistic cards, loading, error, empty states, and a period filter.
+
 ## Next Tasks
 
-- **P2: M0-P2-02 — Shared Dashboard Layout**
+- **P2: M0-P2-03 — Demo Website Initialization**
