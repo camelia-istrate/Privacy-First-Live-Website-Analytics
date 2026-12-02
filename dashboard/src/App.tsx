@@ -1,7 +1,33 @@
+import { BrowserRouter, Route, Routes } from 'react-router'
+import DashboardLayout from './layouts/DashboardLayout'
+import {
+  ConversionFunnelsPage,
+  LiveActivityPage,
+  NavigationPathsPage,
+  NotFoundPage,
+  PrivacyCenterPage,
+  TrafficOverviewPage,
+  TrafficSourcesPage,
+  TopPagesPage,
+  WebsiteIntegrationPage,
+} from './pages'
+
 export default function App() {
   return (
-    <main>
-      <h1>Privacy-First Analytics</h1>
-    </main>
+    <BrowserRouter>
+      <Routes>
+        <Route element={<DashboardLayout />}>
+          <Route index element={<TrafficOverviewPage />} />
+          <Route path="pages" element={<TopPagesPage />} />
+          <Route path="sources" element={<TrafficSourcesPage />} />
+          <Route path="navigation" element={<NavigationPathsPage />} />
+          <Route path="funnels" element={<ConversionFunnelsPage />} />
+          <Route path="live" element={<LiveActivityPage />} />
+          <Route path="privacy" element={<PrivacyCenterPage />} />
+          <Route path="integration" element={<WebsiteIntegrationPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
   )
 }
