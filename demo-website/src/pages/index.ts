@@ -1,0 +1,7 @@
+export { default as CartPage } from './CartPage'
+export { default as CheckoutPage } from './CheckoutPage'
+export { default as ConfirmationPage } from './ConfirmationPage'
+export { default as HomePage } from './HomePage'
+export { default as NotFoundPage } from './NotFoundPage'
+export { default as ProductDetailsPage } from './ProductDetailsPage'
+export { default as ProductsPage } from './ProductsPage'
