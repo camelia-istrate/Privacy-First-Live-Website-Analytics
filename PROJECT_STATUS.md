@@ -30,6 +30,12 @@ M0 — Foundation & Architecture
   - Created `backend/src/server.ts` to start the server on port `3000`; the health endpoint returns HTTP 200.
   - Added a backend `.gitignore` for `node_modules/` and `dist/`.
 
+- **M0-P1-03 — API Documentation Setup** (P1) — implementation complete on `feature/api-documentation`; PR review and merge are pending.
+  - Added Swagger UI at `/api/docs`.
+  - Documented `GET /api/health` and defined reusable OpenAPI response schemas.
+  - Verified the backend build and confirmed Swagger UI loads successfully.
+  - `npm audit` reports 3 high-severity vulnerabilities through Prisma's transitive `effect` dependency (`GHSA-7589-6fvf-x4pw`). The suggested `npm audit fix --force` would downgrade Prisma to `6.12.0`; it was not run.
+
 ## Next Tasks
 
 - **P2: M0-P2-04 — Frontend Development Environment**
