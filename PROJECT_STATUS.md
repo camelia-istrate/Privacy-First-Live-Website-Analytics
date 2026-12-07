@@ -30,6 +30,16 @@ M0 — Foundation & Architecture
   - Created `backend/src/server.ts` to start the server on port `3000`; the health endpoint returns HTTP 200.
   - Added a backend `.gitignore` for `node_modules/` and `dist/`.
 
+## In Review
+
+- **M0-P1-04 — Backend Development Environment** (P1) — implementation complete on `feature/backend-environment`; PR to `develop` is awaiting review and merge.
+  - Configured ESLint and Prettier, including lint and formatting scripts.
+  - Added environment-based port configuration and documented `PORT` and `DATABASE_URL` in `backend/.env.example`.
+  - Added a Podman-compatible backend Dockerfile and `.dockerignore`; successfully built the backend image with Podman.
+  - Added Vitest and Supertest coverage for the health endpoint and 404 response; both tests pass.
+  - Added backend setup instructions, including Podman commands and the `/api/health` and `/api/docs` routes.
+  - Verified lint, format check, tests, and TypeScript compilation during the container image build.
+
 ## Next Tasks
 
 - **P2: M0-P2-04 — Frontend Development Environment**
