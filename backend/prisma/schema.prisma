@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum EventType {
+  page_view
+  product_view
+  add_to_cart
+  remove_from_cart
+  checkout_started
+  purchase
+}
+
+model Website {
+  id        String    @id
+  name      String
+  domain    String
+  createdAt DateTime  @default(now())
+  sessions  Session[]
+}
+
+model Session {
+  id             String   @id @default(uuid()) @db.Uuid
+  websiteId      String
+  startedAt      DateTime @default(now())
+  lastActivityAt DateTime @default(now())
+  referrerDomain String?
+  website        Website  @relation(fields: [websiteId], references: [id], onDelete: Restrict)
+  events         Event[]
+
+  @@index([websiteId, startedAt])
+  @@index([websiteId, referrerDomain])
+}
+
+model Event {
+  id         String    @id @default(uuid()) @db.Uuid
+  sessionId  String    @db.Uuid
+  eventType  EventType
+  path       String
+  timestamp  DateTime
+  receivedAt DateTime  @default(now())
+  session    Session   @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId, timestamp])
+  @@index([eventType, timestamp])
+}
