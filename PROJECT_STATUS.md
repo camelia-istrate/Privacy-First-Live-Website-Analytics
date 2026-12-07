@@ -23,6 +23,13 @@ M0 — Foundation & Architecture
   - Prepared static sample product data.
   - Documented local setup and startup commands.
 
+- **M0-P1-01 — Backend Initialization** (P1) — merged into `develop` in PR #8.
+  - Initialized the Node.js backend with Express and TypeScript.
+  - Added `backend/package.json` scripts for development, build, and start, plus `backend/tsconfig.json`.
+  - Created `backend/src/app.ts` with CORS and JSON middleware, 404 responses, centralized error handling, and `GET /api/health`.
+  - Created `backend/src/server.ts` to start the server on port `3000`; the health endpoint returns HTTP 200.
+  - Added a backend `.gitignore` for `node_modules/` and `dist/`.
+
 ## Next Tasks
 
 - **P2: M0-P2-04 — Frontend Development Environment**
