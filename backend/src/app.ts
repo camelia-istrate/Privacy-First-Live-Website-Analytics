@@ -1,5 +1,7 @@
 import cors from 'cors'
 import express, { type ErrorRequestHandler } from 'express'
+import swaggerUi from 'swagger-ui-express'
+import openApiSpec from './docs/openapi.js'
 
 const app = express()
 
@@ -9,6 +11,8 @@ app.use(
   }),
 )
 app.use(express.json())
+
+app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(openApiSpec))
 
 app.get('/api/health', (_req, res) => {
   res.status(200).json({
