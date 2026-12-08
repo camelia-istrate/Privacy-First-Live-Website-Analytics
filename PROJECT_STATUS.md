@@ -77,6 +77,12 @@ M1 — Event Collection & Demo Website
   - Added the endpoint to the backend README.
   - Added 9 tests for the event service and route. The full backend suite passes: 24 tests across 5 files.
   - Lint, formatting check, and backend build pass.
-
+  
+- **M1-P1-04 — Tracking SDK Foundation** — implemented on `feature/tracking-sdk`.
+  - Added a vanilla JavaScript tracker with script-based configuration.
+  - Generates event and session UUIDs through the Web Crypto API.
+  - Stores the session in `sessionStorage` and creates a new one after 30 minutes of inactivity.
+  - Sends events to `POST /api/events` and handles tracking errors without interrupting the host website.
+  - Added the proposed SDK script tag to the demo website; serving the script and end-to-end integration will be completed in M1-P1-07.
 ## Next Tasks
 
