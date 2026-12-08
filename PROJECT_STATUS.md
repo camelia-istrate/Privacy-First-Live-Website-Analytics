@@ -97,5 +97,10 @@ M1 — Event Collection & Demo Website
   - Added a responsive catalog at `/products` and individual product pages at `/products/:id`, with a return link for unknown product IDs.
   - Verified catalog navigation, direct product routes, and unknown product IDs. The demo website build and lint checks pass.
 
+- **M1-P2-02 — Shopping Cart** (P2) — merged into `develop` in PR #22.
+  - Added a React Context cart, an add-to-bag action on product pages, and an item count in the store header.
+  - Implemented quantity changes, item removal, subtotals, the cart total, and an empty-cart state at `/cart`.
+  - Verified cart interactions, totals, and reset on page reload in JSDOM. The demo website build and lint checks pass.
+
 ## Next Tasks
 
