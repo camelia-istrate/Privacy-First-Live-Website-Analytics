@@ -25,7 +25,9 @@
 }
 
 .hero-copy h1,
-.message-page h1 {
+.message-page h1,
+.catalog-page h1,
+.product-page h1 {
   margin: 0;
   color: #27392f;
   font-family: var(--font-display);
@@ -243,6 +245,100 @@
   line-height: 1.8;
 }
 
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 24px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.product-card {
+  display: block;
+  height: 100%;
+  padding: 12px 12px 18px;
+  border: 1px solid #deded1;
+  background: #fbfaf6;
+  color: inherit;
+  text-decoration: none;
+}
+
+.product-card:hover h2 {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.product-card h2 {
+  margin: 4px 0 8px;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 500;
+}
+
+.product-art {
+  display: grid;
+  aspect-ratio: 4 / 3;
+  place-items: center;
+  background: var(--product-background);
+}
+
+.product-art::before {
+  width: 30%;
+  height: 56%;
+  border-radius: var(--product-shape);
+  background: var(--product-color);
+  box-shadow: 12px 16px 24px #27392f26;
+  content: '';
+}
+
+.product-art--ochre {
+  --product-background: #eadbce;
+  --product-color: #a56d4f;
+  --product-shape: 46% 46% 25% 25% / 32% 32% 16% 16%;
+}
+
+.product-art--sage {
+  --product-background: #e0e6d9;
+  --product-color: #6a7d61;
+  --product-shape: 2px 8px 8px 2px;
+}
+
+.product-art--blue {
+  --product-background: #dae5e7;
+  --product-color: #658692;
+  --product-shape: 42% 42% 16% 16% / 24% 24% 10% 10%;
+}
+
+.product-category {
+  margin: 14px 0 0;
+  color: #53665a;
+  font-size: 12px;
+}
+
+.product-price {
+  margin: 0;
+  font-size: 15px;
+}
+
+.product-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: clamp(24px, 5vw, 56px);
+  margin-top: 24px;
+}
+
+.product-details h1 {
+  margin: 6px 0 16px;
+}
+
+.product-description {
+  max-width: 45ch;
+  font-size: 15px;
+  line-height: 1.65;
+}
+
 @media (max-width: 760px) {
   .home-hero {
     min-height: auto;
@@ -257,6 +353,10 @@
 
   .hero-art {
     min-height: 300px;
+  }
+
+  .product-details {
+    grid-template-columns: 1fr;
   }
 }
 
