@@ -30,20 +30,15 @@ M0 — Foundation & Architecture
   - Created `backend/src/server.ts` to start the server on port `3000`; the health endpoint returns HTTP 200.
   - Added a backend `.gitignore` for `node_modules/` and `dist/`.
 
-- **M0-P1-02 — Database Setup** (P1) — merged into `develop` in PR #9.
-  - Configured local PostgreSQL 17 through Podman Desktop and `podman compose`, with connection settings in `backend/.env.example`.
-  - Installed and configured Prisma 7 and the PostgreSQL driver adapter.
-  - Added the `Website`, `Session`, and `Event` models, event type enum, relations, and indexes in `backend/prisma/schema.prisma`.
-  - Added the initial PostgreSQL migration and an idempotent seed for the `demo-store` website.
-  - Added the Prisma database client in `backend/src/db/prisma.ts`, generation before build, and a Git ignore rule for generated client files.
-  - Verified schema validation, migration status (`Database schema is up to date!`), seed execution, Prisma Studio startup, and a successful backend build.
-  - The Prisma dependency tree reported a high-severity `effect@3.20.0` advisory; `npm audit fix --force` was not run because it proposed a Prisma downgrade.
+## In Review
 
-- **M0-P1-03 — API Documentation Setup** (P1) — implementation complete on `feature/api-documentation`; PR review and merge are pending.
-  - Added Swagger UI at `/api/docs`.
-  - Documented `GET /api/health` and defined reusable OpenAPI response schemas.
-  - Verified the backend build and confirmed Swagger UI loads successfully.
-  - `npm audit` reports 3 high-severity vulnerabilities through Prisma's transitive `effect` dependency (`GHSA-7589-6fvf-x4pw`). The suggested `npm audit fix --force` would downgrade Prisma to `6.12.0`; it was not run.
+- **M0-P1-04 — Backend Development Environment** (P1) — implementation complete on `feature/backend-environment`; PR to `develop` is awaiting review and merge.
+  - Configured ESLint and Prettier, including lint and formatting scripts.
+  - Added environment-based port configuration and documented `PORT` and `DATABASE_URL` in `backend/.env.example`.
+  - Added a Podman-compatible backend Dockerfile and `.dockerignore`; successfully built the backend image with Podman.
+  - Added Vitest and Supertest coverage for the health endpoint and 404 response; both tests pass.
+  - Added backend setup instructions, including Podman commands and the `/api/health` and `/api/docs` routes.
+  - Verified lint, format check, tests, and TypeScript compilation during the container image build.
 
 ## Next Tasks
 
