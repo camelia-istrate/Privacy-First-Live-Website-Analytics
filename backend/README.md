@@ -8,6 +8,7 @@ Backendul folosește Node.js, Express, TypeScript, Prisma și PostgreSQL.
 |---|---|---|
 | GET | `http://localhost:3000/api/health` | Verifică dacă backendul răspunde |
 | GET | `http://localhost:3000/api/docs` | Deschide interfața Swagger |
+| POST | `http://localhost:3000/api/events` | Validează și salvează un eveniment de tracking |
 
 Specificația OpenAPI folosită de Swagger este în `backend/src/docs/openapi.ts`.
 

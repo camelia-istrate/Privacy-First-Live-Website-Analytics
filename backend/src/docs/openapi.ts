@@ -17,6 +17,10 @@ const openApiSpec = {
       name: 'Health',
       description: 'Backend service health',
     },
+    {
+      name: 'Events',
+      description: 'Event collection',
+    },
   ],
   paths: {
     '/api/health': {
@@ -62,6 +66,68 @@ const openApiSpec = {
         },
       },
     },
+
+    '/api/events': {
+      post: {
+        tags: ['Events'],
+        summary: 'Collect an analytics event',
+        operationId: 'collectEvent',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                $ref: '#/components/schemas/EventPayload',
+              },
+            },
+          },
+        },
+        responses: {
+          '201': {
+            description: 'Event accepted',
+            content: {
+              'application/json': {
+                schema: {
+                  $ref: '#/components/schemas/EventAcceptedResponse',
+                },
+              },
+            },
+          },
+          '400': {
+            description: 'Invalid event payload',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/ErrorResponse' },
+              },
+            },
+          },
+          '404': {
+            description: 'Website not found',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/ErrorResponse' },
+              },
+            },
+          },
+          '409': {
+            description: 'Duplicate event or session website conflict',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/ErrorResponse' },
+              },
+            },
+          },
+          '500': {
+            description: 'Unexpected server error',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/ErrorResponse' },
+              },
+            },
+          },
+        },
+      },
+    },
   },
   components: {
     schemas: {
@@ -80,6 +146,93 @@ const openApiSpec = {
               status: {
                 type: 'string',
                 example: 'ok',
+              },
+            },
+          },
+        },
+      },
+      EventPayload: {
+        type: 'object',
+        additionalProperties: false,
+        required: [
+          'eventId',
+          'websiteId',
+          'sessionId',
+          'eventType',
+          'path',
+          'referrerDomain',
+          'timestamp',
+        ],
+        properties: {
+          eventId: {
+            type: 'string',
+            format: 'uuid',
+            example: '550e8400-e29b-41d4-a716-446655440000',
+          },
+          websiteId: {
+            type: 'string',
+            minLength: 1,
+            maxLength: 64,
+            example: 'demo-store',
+          },
+          sessionId: {
+            type: 'string',
+            format: 'uuid',
+            example: '650e8400-e29b-41d4-a716-446655440000',
+          },
+          eventType: {
+            type: 'string',
+            enum: [
+              'page_view',
+              'product_view',
+              'add_to_cart',
+              'remove_from_cart',
+              'checkout_started',
+              'purchase',
+            ],
+          },
+          path: {
+            type: 'string',
+            minLength: 1,
+            maxLength: 2048,
+            example: '/products',
+            description:
+              'Relative route without query parameters, fragments, email addresses, or phone numbers.',
+          },
+          referrerDomain: {
+            type: 'string',
+            nullable: true,
+            maxLength: 253,
+            example: 'google.com',
+          },
+          timestamp: {
+            type: 'string',
+            format: 'date-time',
+            example: '2026-11-26T10:00:00Z',
+          },
+        },
+      },
+      EventAcceptedResponse: {
+        type: 'object',
+        required: ['success', 'data'],
+        properties: {
+          success: {
+            type: 'boolean',
+            example: true,
+          },
+          data: {
+            type: 'object',
+            required: ['eventId', 'receivedAt'],
+            properties: {
+              eventId: {
+                type: 'string',
+                format: 'uuid',
+                example: '550e8400-e29b-41d4-a716-446655440000',
+              },
+              receivedAt: {
+                type: 'string',
+                format: 'date-time',
+                example: '2026-11-26T10:00:01Z',
               },
             },
           },
