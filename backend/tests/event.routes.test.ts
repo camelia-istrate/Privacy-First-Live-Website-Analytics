@@ -1,0 +1,106 @@
+import request from 'supertest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+const mocks = vi.hoisted(() => {
+  class InvalidEventError extends Error {}
+  class UnknownWebsiteError extends Error {}
+  class DuplicateEventError extends Error {}
+  class SessionWebsiteConflictError extends Error {}
+
+  return {
+    collectEvent: vi.fn(),
+    InvalidEventError,
+    UnknownWebsiteError,
+    DuplicateEventError,
+    SessionWebsiteConflictError,
+  }
+})
+
+vi.mock('../src/events/event.service.js', () => ({
+  collectEvent: mocks.collectEvent,
+  InvalidEventError: mocks.InvalidEventError,
+  UnknownWebsiteError: mocks.UnknownWebsiteError,
+  DuplicateEventError: mocks.DuplicateEventError,
+}))
+
+vi.mock('../src/sessions/session.service.js', () => ({
+  SessionWebsiteConflictError: mocks.SessionWebsiteConflictError,
+}))
+
+import app from '../src/app.js'
+
+describe('POST /api/events', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  it('returns 201 when the event is collected', async () => {
+    mocks.collectEvent.mockResolvedValue({
+      id: '550e8400-e29b-41d4-a716-446655440000',
+      receivedAt: new Date('2026-11-26T10:00:01Z'),
+    })
+
+    const response = await request(app).post('/api/events').send({
+      eventId: '550e8400-e29b-41d4-a716-446655440000',
+      websiteId: 'demo-store',
+      sessionId: '650e8400-e29b-41d4-a716-446655440000',
+      eventType: 'page_view',
+      path: '/products',
+      referrerDomain: 'google.com',
+      timestamp: '2026-11-26T10:00:00Z',
+    })
+
+    expect(response.status).toBe(201)
+    expect(response.body).toEqual({
+      success: true,
+      data: {
+        eventId: '550e8400-e29b-41d4-a716-446655440000',
+        receivedAt: '2026-11-26T10:00:01.000Z',
+      },
+    })
+  })
+
+  it('returns 400 for an invalid payload', async () => {
+    mocks.collectEvent.mockRejectedValue(new mocks.InvalidEventError())
+
+    const response = await request(app).post('/api/events').send({})
+
+    expect(response.status).toBe(400)
+    expect(response.body).toEqual({
+      success: false,
+      error: {
+        code: 'VALIDATION_ERROR',
+        message: 'Invalid event payload',
+      },
+    })
+  })
+
+  it('returns 404 when the website does not exist', async () => {
+    mocks.collectEvent.mockRejectedValue(new mocks.UnknownWebsiteError())
+
+    const response = await request(app).post('/api/events').send({})
+
+    expect(response.status).toBe(404)
+    expect(response.body.error.code).toBe('WEBSITE_NOT_FOUND')
+  })
+
+  it('returns 409 for a duplicate event', async () => {
+    mocks.collectEvent.mockRejectedValue(new mocks.DuplicateEventError())
+
+    const response = await request(app).post('/api/events').send({})
+
+    expect(response.status).toBe(409)
+    expect(response.body.error.code).toBe('DUPLICATE_EVENT')
+  })
+
+  it('returns 409 when the session belongs to another website', async () => {
+    mocks.collectEvent.mockRejectedValue(
+      new mocks.SessionWebsiteConflictError(),
+    )
+
+    const response = await request(app).post('/api/events').send({})
+
+    expect(response.status).toBe(409)
+    expect(response.body.error.code).toBe('SESSION_WEBSITE_CONFLICT')
+  })
+})

@@ -2,6 +2,7 @@ import cors from 'cors'
 import express, { type ErrorRequestHandler } from 'express'
 import swaggerUi from 'swagger-ui-express'
 import openApiSpec from './docs/openapi.js'
+import eventRoutes from './events/event.routes.js'
 
 const app = express()
 
@@ -20,6 +21,8 @@ app.get('/api/health', (_req, res) => {
     data: { status: 'ok' },
   })
 })
+
+app.use('/api/events', eventRoutes)
 
 app.use((_req, res) => {
   res.status(404).json({

@@ -64,5 +64,13 @@ M1 — Event Collection & Demo Website
   - Added 4 unit tests; all pass. Backend build succeeds.
   - Formatted the new session service and test files.
 
+- **M1-P1-03 — Event Collector API** (P1) — implementation complete locally on `feature/event-collector`;
+  - Added `POST /api/events` with Zod validation, website existence checks, session creation or update, and event persistence through Prisma.
+  - Uses a database transaction for session and event changes; rejects duplicate event IDs and session/website conflicts.
+  - Added standardized HTTP responses and documented the endpoint and payload in Swagger.
+  - Added the endpoint to the backend README.
+  - Added 9 tests for the event service and route. The full backend suite passes: 24 tests across 5 files.
+  - Lint, formatting check, and backend build pass.
+
 ## Next Tasks
 

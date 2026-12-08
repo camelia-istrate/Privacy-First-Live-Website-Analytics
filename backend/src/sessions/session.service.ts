@@ -1,5 +1,8 @@
 import { prisma } from '../db/prisma.js'
 import type { EventPayload } from '../events/event.schema.js'
+import type { Prisma } from '../generated/prisma/client.js'
+
+type SessionDb = Pick<Prisma.TransactionClient, 'session'>
 
 type SessionActivity = Pick<
   EventPayload,
@@ -13,10 +16,13 @@ export class SessionWebsiteConflictError extends Error {
   }
 }
 
-export async function registerSessionActivity(activity: SessionActivity) {
+export async function registerSessionActivity(
+  activity: SessionActivity,
+  db: SessionDb = prisma,
+) {
   const eventTime = new Date(activity.timestamp)
 
-  const existingSession = await prisma.session.findUnique({
+  const existingSession = await db.session.findUnique({
     where: { id: activity.sessionId },
   })
 
@@ -26,7 +32,7 @@ export async function registerSessionActivity(activity: SessionActivity) {
     }
 
     if (eventTime > existingSession.lastActivityAt) {
-      return prisma.session.update({
+      return db.session.update({
         where: { id: activity.sessionId },
         data: { lastActivityAt: eventTime },
       })
@@ -35,7 +41,7 @@ export async function registerSessionActivity(activity: SessionActivity) {
     return existingSession
   }
 
-  return prisma.session.create({
+  return db.session.create({
     data: {
       id: activity.sessionId,
       websiteId: activity.websiteId,
