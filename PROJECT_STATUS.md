@@ -17,7 +17,7 @@ M0 — Foundation & Architecture
   - Added placeholder pages for the planned dashboard routes.
   - Added reusable statistic cards, loading, error, empty states, and a period filter.
 
-  - **M0-P2-03 — Demo Website Initialization** (P2) — merged into `develop` in PR #6.
+- **M0-P2-03 — Demo Website Initialization** (P2) — merged into `develop` in PR #6.
   - Created a standalone React, TypeScript, and Vite storefront on port `5174`.
   - Added React Router, the store layout, and the planned page routes.
   - Prepared static sample product data.
@@ -25,20 +25,26 @@ M0 — Foundation & Architecture
 
 - **M0-P1-01 — Backend Initialization** (P1) — merged into `develop` in PR #8.
   - Initialized the Node.js backend with Express and TypeScript.
-  - Added `backend/package.json` scripts for development, build, and start, plus `backend/tsconfig.json`.
-  - Created `backend/src/app.ts` with CORS and JSON middleware, 404 responses, centralized error handling, and `GET /api/health`.
-  - Created `backend/src/server.ts` to start the server on port `3000`; the health endpoint returns HTTP 200.
-  - Added a backend `.gitignore` for `node_modules/` and `dist/`.
+  - Added backend scripts for development, build, and start, plus TypeScript configuration.
+  - Added CORS and JSON middleware, 404 responses, centralized error handling, and `GET /api/health`.
+  - Added the server entry point and backend ignore rules.
 
-## In Review
+- **M0-P1-02 — Database Setup** (P1) — merged into `develop` in PR #9 and PR #14.
+  - Configured local PostgreSQL 17 through Podman Compose and added Prisma 7 with its PostgreSQL adapter.
+  - Added the `Website`, `Session`, and `Event` models, relations, indexes, initial migration, and idempotent demo seed.
+  - Added the Prisma client and generated-client build/ignore configuration.
+  - Verified schema validation, migration status, seed execution, Prisma Studio startup, and backend build.
 
-- **M0-P1-04 — Backend Development Environment** (P1) — implementation complete on `feature/backend-environment`; PR to `develop` is awaiting review and merge.
+- **M0-P1-03 — API Documentation Setup** (P1) — merged into `develop` in PR #13.
+  - Added Swagger UI at `/api/docs`.
+  - Documented `GET /api/health` and defined reusable OpenAPI response schemas.
+
+- **M0-P1-04 — Backend Development Environment** (P1) — merged into `develop` in PR #12.
   - Configured ESLint and Prettier, including lint and formatting scripts.
-  - Added environment-based port configuration and documented `PORT` and `DATABASE_URL` in `backend/.env.example`.
-  - Added a Podman-compatible backend Dockerfile and `.dockerignore`; successfully built the backend image with Podman.
-  - Added Vitest and Supertest coverage for the health endpoint and 404 response; both tests pass.
-  - Added backend setup instructions, including Podman commands and the `/api/health` and `/api/docs` routes.
-  - Verified lint, format check, tests, and TypeScript compilation during the container image build.
+  - Added environment-based port configuration and documented `PORT` and `DATABASE_URL`.
+  - Added a Podman-compatible backend Dockerfile and `.dockerignore`.
+  - Added Vitest and Supertest coverage for health and 404 responses.
+  - Added backend setup instructions and verified lint, formatting, tests, and TypeScript compilation.
 
 ## Next Tasks
 
