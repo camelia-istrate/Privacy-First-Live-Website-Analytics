@@ -30,15 +30,20 @@ M0 — Foundation & Architecture
   - Created `backend/src/server.ts` to start the server on port `3000`; the health endpoint returns HTTP 200.
   - Added a backend `.gitignore` for `node_modules/` and `dist/`.
 
-- **M0-P1-02 — Database Setup** (P1) — implementation complete on `feature/database-setup`; PR review and merge are pending.
-  - Added PostgreSQL 17 local development configuration through Podman Desktop using `podman compose` with the root `docker-compose.yml`, plus `backend/.env.example`.
-  - Installed and configured Prisma 7 with the PostgreSQL driver adapter, `backend/prisma.config.ts`, and `backend/prisma/schema.prisma`.
-  - Defined the `Website`, `Session`, and `Event` models, event type enum, relations, and indexes.
-  - Added the initial migration under `backend/prisma/migrations/` and an idempotent seed for the `demo-store` website.
-  - Added the Prisma database client in `backend/src/db/prisma.ts`; configured generation before the backend build and ignored the generated client directory.
-  - Verified schema validation, migration status (`Database schema is up to date!`), seed execution, Prisma Studio startup, and successful backend build.
-  - `npm audit` reports a high-severity ReDoS advisory in `effect@3.20.0`, resolved through Prisma dependencies. No forced downgrade was applied; review this finding with the team before merge.
-  - Confirm the schema and event types align with the shared M0-C-02 contracts before merge.
+- **M0-P1-02 — Database Setup** (P1) — merged into `develop` in PR #9.
+  - Configured local PostgreSQL 17 through Podman Desktop and `podman compose`, with connection settings in `backend/.env.example`.
+  - Installed and configured Prisma 7 and the PostgreSQL driver adapter.
+  - Added the `Website`, `Session`, and `Event` models, event type enum, relations, and indexes in `backend/prisma/schema.prisma`.
+  - Added the initial PostgreSQL migration and an idempotent seed for the `demo-store` website.
+  - Added the Prisma database client in `backend/src/db/prisma.ts`, generation before build, and a Git ignore rule for generated client files.
+  - Verified schema validation, migration status (`Database schema is up to date!`), seed execution, Prisma Studio startup, and a successful backend build.
+  - The Prisma dependency tree reported a high-severity `effect@3.20.0` advisory; `npm audit fix --force` was not run because it proposed a Prisma downgrade.
+
+- **M0-P1-03 — API Documentation Setup** (P1) — implementation complete on `feature/api-documentation`; PR review and merge are pending.
+  - Added Swagger UI at `/api/docs`.
+  - Documented `GET /api/health` and defined reusable OpenAPI response schemas.
+  - Verified the backend build and confirmed Swagger UI loads successfully.
+  - `npm audit` reports 3 high-severity vulnerabilities through Prisma's transitive `effect` dependency (`GHSA-7589-6fvf-x4pw`). The suggested `npm audit fix --force` would downgrade Prisma to `6.12.0`; it was not run.
 
 ## Next Tasks
 
