@@ -2,7 +2,7 @@
 
 ## Current Milestone
 
-M0 — Foundation & Architecture
+M1 — Event Collection & Demo Website
 
 ## Completed Tasks
 
@@ -46,6 +46,12 @@ M0 — Foundation & Architecture
   - Added Vitest and Supertest coverage for health and 404 responses.
   - Added backend setup instructions and verified lint, formatting, tests, and TypeScript compilation.
 
+- **M1-P1-01 — Event Validation** (P1) — merged into `develop` in PR #15.
+  - Added Zod and defined the event payload schema and inferred TypeScript type.
+  - Validates UUIDs, website ID format, event type, sanitized path, referrer domain, and UTC ISO timestamp; rejects extra fields.
+  - Added 9 schema tests.
+
 ## Next Tasks
 
-- **P2: M0-P2-04 — Frontend Development Environment**
+- **P1: M1-P1-02 — Session Management Backend** (`feature/session-management`); depends on M0-P1-02 and M1-P1-01.
+- **P2: M1-P2-01 — Product Catalog** (`feature/product-catalog`); depends on M0-P2-03.
