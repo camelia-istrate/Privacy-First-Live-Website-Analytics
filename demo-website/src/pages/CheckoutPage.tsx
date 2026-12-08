@@ -1,18 +1,60 @@
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
+import { useCart } from '../cart/CartContext'
+import { getCartSummary } from '../cart/cartSummary'
+import { productPriceFormatter } from '../data/products'
 import './pages.css'
 
 export default function CheckoutPage() {
+  const { items, placeOrder } = useCart()
+  const { lines, total } = getCartSummary(items)
+  const navigate = useNavigate()
+
+  if (lines.length === 0) {
+    return (
+      <section className="store-page message-page">
+        <h1>Your bag is empty.</h1>
+        <Link className="text-link" to="/products">
+          Browse the collection
+        </Link>
+      </section>
+    )
+  }
+
+  function completeCheckout() {
+    placeOrder()
+    void navigate('/confirmation', { replace: true })
+  }
+
   return (
-    <section className="store-page message-page">
-      <p className="store-eyebrow">Almost yours</p>
-      <h1>Checkout is on its way.</h1>
-      <p className="message-description">
-        This demo will use a simulated checkout and will never ask for personal
-        or payment details.
+    <section className="store-page cart-page">
+      <h1>Checkout</h1>
+      <ul className="cart-items" aria-label="Order summary">
+        {lines.map(({ product, quantity, subtotal }) => (
+          <li className="checkout-line" key={product.id}>
+            <div>
+              <h2>{product.name}</h2>
+              <p>Quantity: {quantity}</p>
+            </div>
+            <strong>{productPriceFormatter.format(subtotal)}</strong>
+          </li>
+        ))}
+      </ul>
+      <p className="cart-total">
+        <span>Total</span>
+        <strong>{productPriceFormatter.format(total)}</strong>
       </p>
-      <Link className="text-link" to="/cart">
-        ← Return to your bag
-      </Link>
+      <div className="checkout-actions">
+        <Link className="text-link" to="/cart">
+          ← Return to your bag
+        </Link>
+        <button
+          className="store-button"
+          type="button"
+          onClick={completeCheckout}
+        >
+          Place simulated order
+        </button>
+      </div>
     </section>
   )
 }

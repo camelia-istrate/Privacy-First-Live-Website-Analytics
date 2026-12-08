@@ -1,17 +1,12 @@
 import { Link } from 'react-router'
 import { useCart } from '../cart/CartContext'
-import { productPriceFormatter, products } from '../data/products'
+import { getCartSummary } from '../cart/cartSummary'
+import { productPriceFormatter } from '../data/products'
 import './pages.css'
 
 export default function CartPage() {
   const { items, changeQuantity, removeItem } = useCart()
-  const lines = items.flatMap((item) => {
-    const product = products.find((entry) => entry.id === item.productId)
-    return product
-      ? [{ ...item, product, subtotal: item.quantity * product.price }]
-      : []
-  })
-  const total = lines.reduce((sum, line) => sum + line.subtotal, 0)
+  const { lines, total } = getCartSummary(items)
 
   if (lines.length === 0) {
     return (
@@ -70,9 +65,14 @@ export default function CartPage() {
         <span>Total</span>
         <strong>{productPriceFormatter.format(total)}</strong>
       </p>
-      <Link className="text-link" to="/products">
-        Continue shopping
-      </Link>
+      <div className="checkout-actions">
+        <Link className="text-link" to="/products">
+          Continue shopping
+        </Link>
+        <Link className="store-button" to="/checkout">
+          Proceed to checkout
+        </Link>
+      </div>
     </section>
   )
 }
