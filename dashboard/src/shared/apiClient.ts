@@ -1,6 +1,16 @@
-const API_BASE_URL = (
+export const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL?.trim() || 'http://localhost:3000'
 ).replace(/\/+$/, '')
+
+export async function checkApiHealth(signal?: AbortSignal): Promise<boolean> {
+  const response = await fetch(`${API_BASE_URL}/api/health`, {
+    headers: { Accept: 'application/json' },
+    cache: 'no-store',
+    signal,
+  })
+
+  return response.ok
+}
 
 type ApiResponse<T> =
   | { success: true; data: T }
