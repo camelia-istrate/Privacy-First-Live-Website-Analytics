@@ -1,3 +1,4 @@
+export { default as BackendConnectionStatus } from './BackendConnectionStatus'
 export { default as EmptyState } from './states/EmptyState'
 export { default as ErrorState } from './states/ErrorState'
 export { default as LoadingState } from './states/LoadingState'

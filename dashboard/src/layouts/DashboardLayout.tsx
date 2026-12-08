@@ -1,4 +1,5 @@
 import { Link, NavLink, Outlet } from 'react-router'
+import { BackendConnectionStatus } from '../shared/components'
 import './DashboardLayout.css'
 
 type NavigationItem = {
@@ -101,6 +102,7 @@ export default function DashboardLayout() {
             <span className="header-context-dot" aria-hidden="true" />
             <span>Analytics workspace</span>
           </div>
+          <BackendConnectionStatus />
           <button
             className="website-selector"
             type="button"
