@@ -6,6 +6,12 @@ M1 — Event Collection & Demo Website
 
 ## Completed Tasks
 
+- **M0-C-03 — Docker Compose Integration** — completed.
+  - Configured PostgreSQL, backend, dashboard, and demo website in Compose.
+  - Added service ports, environment variables, PostgreSQL volume, and service dependencies.
+  - Documented Compose startup, migration, seed, log, and shutdown commands in the README.
+  - Verified Compose configuration, service startup, database migration and seed, API health, Swagger, dashboard connectivity, and demo website.
+
 - **M0-P2-01 — Dashboard Initialization** (P2) — merged into `develop` in PR #3.
   - Initialized the React, TypeScript, and Vite dashboard on port `5173`.
   - Installed React Router and Recharts.

@@ -180,32 +180,96 @@ Tasks and milestones are managed using GitHub Issues and GitHub Projects.
 
 ### Installation & Configuration
 
-In PowerShell, check that Podman and Compose are available, then start PostgreSQL from the repository root:
+### Run the application with Podman Compose
+
+#### First-time setup
+
+Start the Podman machine from PowerShell:
+
+```powershell
+podman machine start
+```
+
+Check that Podman and Compose are available:
 
 ```powershell
 podman info
 podman compose version
-podman compose up -d postgres
+```
+
+From the repository root, validate the Compose configuration, build the application images, and start all services:
+
+```powershell
+podman compose config
+podman compose up --build -d
 podman compose ps
 ```
 
-Once PostgreSQL is healthy, open a separate terminal for each application and follow its setup instructions:
+Apply the database migrations, generate the Prisma client, and create the demo website:
 
-1. [Backend](backend/README.md) — install dependencies, configure the local environment, apply migrations, seed the database, and start the API.
-2. [Analytics Dashboard](dashboard/README.md) — open `http://localhost:5173` after startup and look for **API connected** in the header.
-3. [Demo Website](demo-website/README.md) — start the storefront and open it at `http://localhost:5174`.
+```powershell
+podman compose exec backend npm run db:migrate
+podman compose exec backend npm run db:generate
+podman compose exec backend npm run db:seed
+```
 
-The Compose file starts PostgreSQL. Each application README also includes commands for building and running its development image with Podman. PostgreSQL is supplied by its container, and Swagger UI is bundled with the backend.
-
-### Local Services
+#### Open the application
 
 | Service | URL |
 |---|---|
 | Analytics Dashboard | http://localhost:5173 |
 | Demo Website | http://localhost:5174 |
-| Backend API | http://localhost:3000 |
-| Swagger Documentation | http://localhost:3000/api/docs |
+| Backend health | http://localhost:3000/api/health |
+| Swagger documentation | http://localhost:3000/api/docs |
 | PostgreSQL | localhost:5432 |
+
+The backend connects to PostgreSQL using the Compose service hostname `postgres`. Inside the backend container, `localhost` refers to the backend container itself.
+
+The dashboard runs in your local browser, so its API URL is `http://localhost:3000`. Check that the dashboard header displays **API connected**.
+
+#### Start the application again
+
+After the first-time setup, start the Podman machine if it is stopped, then run these commands from the repository root:
+
+```powershell
+podman machine start
+podman compose up -d
+podman compose ps
+```
+
+You do not need to run the migration, Prisma generation, or seed commands every time. Run migrations after database schema changes, and run the seed command when you need to recreate the demo website record.
+
+Use `podman compose up --build -d` instead of `podman compose up -d` when you need to rebuild the images, for example after changing an application Dockerfile or its dependencies.
+
+#### View logs and stop the services
+
+Follow the logs:
+
+```powershell
+podman compose logs -f
+```
+
+Stop the services while keeping the PostgreSQL data:
+
+```powershell
+podman compose down
+```
+
+Optionally stop the Podman machine after stopping the services:
+
+```powershell
+podman machine stop
+```
+
+To stop the services and delete the PostgreSQL data volume:
+
+```powershell
+podman compose down -v
+```
+
+The `down -v` command permanently deletes the local database data.
+
+If you use Docker Compose instead of Podman Compose, replace `podman compose` with `docker compose` in these commands. Docker users do not need to start a Podman machine.
 
 ## 13. Project Documentation
 
