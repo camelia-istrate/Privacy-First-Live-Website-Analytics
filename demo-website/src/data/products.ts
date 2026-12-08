@@ -1,4 +1,4 @@
-export type ProductPreview = {
+export type Product = {
   id: string
   name: string
   category: string
@@ -7,7 +7,7 @@ export type ProductPreview = {
   art: 'ochre' | 'sage' | 'blue'
 }
 
-export const products: ProductPreview[] = [
+export const products: Product[] = [
   {
     id: 'clay-vase',
     name: 'Sculpted clay vase',
@@ -36,3 +36,8 @@ export const products: ProductPreview[] = [
     art: 'blue',
   },
 ]
+
+export const productPriceFormatter = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+})
