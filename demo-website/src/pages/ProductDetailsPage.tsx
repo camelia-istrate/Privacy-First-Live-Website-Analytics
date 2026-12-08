@@ -1,9 +1,11 @@
 import { Link, useParams } from 'react-router'
+import { useCart } from '../cart/CartContext'
 import { productPriceFormatter, products } from '../data/products'
 import './pages.css'
 
 export default function ProductDetailsPage() {
   const { id } = useParams()
+  const { items, addItem } = useCart()
   const product = products.find((item) => item.id === id)
 
   if (!product) {
@@ -16,6 +18,9 @@ export default function ProductDetailsPage() {
       </section>
     )
   }
+
+  const quantity =
+    items.find((item) => item.productId === product.id)?.quantity ?? 0
 
   return (
     <section className="store-page product-page">
@@ -34,6 +39,16 @@ export default function ProductDetailsPage() {
             {productPriceFormatter.format(product.price)}
           </p>
           <p className="product-description">{product.description}</p>
+          <button
+            className="store-button"
+            type="button"
+            onClick={() => addItem(product.id)}
+          >
+            Add to bag
+          </button>
+          <p className="product-bag-status" role="status">
+            {quantity > 0 && `${quantity} in your bag`}
+          </p>
         </div>
       </div>
     </section>
