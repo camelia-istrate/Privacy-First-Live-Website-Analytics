@@ -92,5 +92,10 @@ M1 — Event Collection & Demo Website
   - Sends events to `POST /api/events` and handles tracking errors without interrupting the host website.
   - Added the proposed SDK script tag to the demo website; serving the script and end-to-end integration will be completed in M1-P1-07.
 
+- **M1-P2-01 — Product Catalog** (P2) — implemented in PR #21.
+  - Defined the `Product` type and reused the three static products in the catalog and detail pages.
+  - Added a responsive catalog at `/products` and individual product pages at `/products/:id`, with a return link for unknown product IDs.
+  - Verified catalog navigation, direct product routes, and unknown product IDs. The demo website build and lint checks pass.
+
 ## Next Tasks
 
