@@ -1,7 +1,11 @@
 import { Link, NavLink, Outlet } from 'react-router'
+import { useCart } from '../cart/CartContext'
 import './StoreLayout.css'
 
 export default function StoreLayout() {
+  const { items } = useCart()
+  const itemCount = items.reduce((total, item) => total + item.quantity, 0)
+
   return (
     <div className="store-shell">
       <div className="announcement-bar">
@@ -24,7 +28,11 @@ export default function StoreLayout() {
           <NavLink to="/products">Shop</NavLink>
         </nav>
 
-        <Link className="cart-link" to="/cart" aria-label="Shopping bag">
+        <Link
+          className="cart-link"
+          to="/cart"
+          aria-label={`Shopping bag, ${itemCount} items`}
+        >
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path
               d="M5.5 8.5h13l1 12h-15l1-12Z"
@@ -39,7 +47,7 @@ export default function StoreLayout() {
               strokeWidth="1.5"
             />
           </svg>
-          <span>Bag</span>
+          <span>Bag ({itemCount})</span>
         </Link>
       </header>
 

@@ -29,11 +29,13 @@ podman run --rm -p 5174:5174 localhost/privacy-first-demo-website
 | `/`             | Home                           |
 | `/products`     | Product collection             |
 | `/products/:id` | Product details                |
-| `/cart`         | Shopping bag placeholder       |
+| `/cart`         | Shopping bag                   |
 | `/checkout`     | Simulated checkout placeholder |
 | `/confirmation` | Order confirmation placeholder |
 
-The products are fictional static examples. Shopping bag and checkout behavior will be added in later tasks. The checkout will not request personal or payment details.
+The products are fictional static examples. Add products from their detail pages, then open the shopping bag to change quantities, remove items, and see the total. The bag stays available while navigating within the store and resets on page reload.
+
+Simulated checkout will be added in a later task and will not request personal or payment details.
 
 ## Checks
 
