@@ -2,7 +2,7 @@
 
 ## Current Milestone
 
-M0 — Foundation & Architecture
+M1 — Event Collection & Demo Website
 
 ## Completed Tasks
 
@@ -30,9 +30,7 @@ M0 — Foundation & Architecture
   - Created `backend/src/server.ts` to start the server on port `3000`; the health endpoint returns HTTP 200.
   - Added a backend `.gitignore` for `node_modules/` and `dist/`.
 
-## In Review
-
-- **M0-P1-04 — Backend Development Environment** (P1) — implementation complete on `feature/backend-environment`; PR to `develop` is awaiting review and merge.
+- **M0-P1-04 — Backend Development Environment** (P1) — merged into `develop` in PR #12.
   - Configured ESLint and Prettier, including lint and formatting scripts.
   - Added environment-based port configuration and documented `PORT` and `DATABASE_URL` in `backend/.env.example`.
   - Added a Podman-compatible backend Dockerfile and `.dockerignore`; successfully built the backend image with Podman.
@@ -40,6 +38,12 @@ M0 — Foundation & Architecture
   - Added backend setup instructions, including Podman commands and the `/api/health` and `/api/docs` routes.
   - Verified lint, format check, tests, and TypeScript compilation during the container image build.
 
+- **M1-P1-01 — Event Validation** (P1) — implementation complete on `feature/event-validation`; review and merge are pending.
+  - Added Zod as a backend dependency and defined the event payload schema and inferred TypeScript type.
+  - Validates UUIDs, website ID format, event type, sanitized path, referrer domain, and UTC ISO timestamp; rejects extra fields.
+  - Added 9 schema tests; all pass. TypeScript build succeeds.
+
 ## Next Tasks
 
-- **P2: M0-P2-04 — Frontend Development Environment**
+- **P1: M1-P1-02 — Session Management Backend** (`feature/session-management`); depends on M0-P1-02 and M1-P1-01.
+- **P2: M1-P2-01 — Product Catalog** (`feature/product-catalog`); depends on M0-P2-03.
