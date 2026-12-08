@@ -1,0 +1,280 @@
+.store-page {
+  padding-top: 48px;
+}
+
+.store-eyebrow {
+  margin: 0 0 13px;
+  color: #8b7658;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.home-hero {
+  display: grid;
+  min-height: 475px;
+  grid-template-columns: 0.9fr 1.1fr;
+  align-items: center;
+  gap: 38px;
+  padding: 46px 0 38px;
+}
+
+.hero-copy {
+  padding: 0 0 0 10px;
+}
+
+.hero-copy h1,
+.message-page h1 {
+  margin: 0;
+  color: #27392f;
+  font-family: var(--font-display);
+  font-size: clamp(36px, 5vw, 58px);
+  font-weight: 500;
+  letter-spacing: -2.7px;
+  line-height: 1.06;
+}
+
+.hero-description {
+  max-width: 330px;
+  margin: 17px 0 23px;
+  color: #75796f;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.store-button {
+  display: inline-flex;
+  min-height: 43px;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 0 17px;
+  border: 0;
+  border-radius: 3px;
+  background: #29473a;
+  color: #fffdf6;
+  font-size: 10px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 140ms ease;
+}
+
+.store-button:hover:not(:disabled) {
+  background: #1c372c;
+}
+
+.hero-footnote {
+  margin: 15px 0 0;
+  color: #9b9b8e;
+  font-size: 9px;
+  font-style: italic;
+}
+
+.hero-art {
+  position: relative;
+  display: grid;
+  min-height: 355px;
+  overflow: hidden;
+  place-items: center;
+  background: #e5e3d6;
+}
+
+.art-sun {
+  position: absolute;
+  top: 39px;
+  right: 61px;
+  width: 91px;
+  height: 91px;
+  border-radius: 50%;
+  background: #d6a86e;
+}
+
+.art-shadow {
+  position: absolute;
+  right: -20px;
+  bottom: -96px;
+  left: -20px;
+  height: 205px;
+  border-radius: 50% 50% 0 0;
+  background: #c5c6ae;
+}
+
+.art-vase {
+  position: absolute;
+  bottom: 79px;
+  left: 47%;
+  width: 111px;
+  height: 163px;
+  transform: translateX(-50%);
+  border-radius: 43% 43% 28% 28% / 27% 27% 14% 14%;
+  background: linear-gradient(90deg, #a56d4f, #bc8564 48%, #9d694f);
+  box-shadow: 23px 17px 30px #61624f22;
+}
+
+.art-vase::before {
+  position: absolute;
+  top: -20px;
+  left: 40px;
+  width: 31px;
+  height: 33px;
+  border-radius: 5px 5px 2px 2px;
+  background: #a56d4f;
+  content: '';
+}
+
+.art-vase::after {
+  position: absolute;
+  top: -21px;
+  left: 39px;
+  width: 33px;
+  height: 5px;
+  border-radius: 50%;
+  background: #88573f;
+  content: '';
+}
+
+.art-vase span {
+  position: absolute;
+  top: 29px;
+  right: 19px;
+  width: 8px;
+  height: 102px;
+  border-radius: 50%;
+  background: #d29a71;
+  opacity: 0.55;
+}
+
+.art-stem {
+  position: absolute;
+  z-index: 1;
+  bottom: 211px;
+  left: 47%;
+  width: 2px;
+  height: 119px;
+  transform: rotate(12deg);
+  transform-origin: bottom;
+  background: #687957;
+}
+
+.art-stem-two {
+  height: 139px;
+  transform: rotate(-21deg);
+}
+
+.art-stem::before,
+.art-stem::after {
+  position: absolute;
+  width: 22px;
+  height: 10px;
+  border-radius: 100% 0 100% 0;
+  background: #788765;
+  content: '';
+}
+
+.art-stem::before {
+  top: 33px;
+  left: -19px;
+  transform: rotate(-20deg);
+}
+
+.art-stem::after {
+  top: 63px;
+  left: 1px;
+  transform: rotate(25deg);
+}
+
+.art-caption {
+  position: absolute;
+  right: 17px;
+  bottom: 14px;
+  color: #717563;
+  font-size: 7px;
+  letter-spacing: 1.1px;
+}
+
+.home-note {
+  display: flex;
+  max-width: 585px;
+  align-items: center;
+  gap: 16px;
+  margin: 20px auto 43px;
+  padding: 17px 20px;
+  border-top: 1px solid #deded1;
+  border-bottom: 1px solid #deded1;
+}
+
+.home-note-mark {
+  color: #9b8059;
+  font-size: 18px;
+}
+
+.home-note p {
+  margin: 0;
+  color: #7c8177;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.text-link {
+  display: inline-block;
+  margin-top: 15px;
+  color: #506b58;
+  font-size: 10px;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.message-page {
+  min-height: 350px;
+  padding-top: 95px;
+}
+
+.message-page h1 {
+  max-width: 600px;
+  font-size: clamp(33px, 4vw, 49px);
+}
+
+.message-description {
+  max-width: 390px;
+  margin: 17px 0 20px;
+  color: #7c8177;
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+@media (max-width: 760px) {
+  .home-hero {
+    min-height: auto;
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding-top: 38px;
+  }
+
+  .hero-copy {
+    padding: 0;
+  }
+
+  .hero-art {
+    min-height: 300px;
+  }
+}
+
+@media (max-width: 540px) {
+  .store-page {
+    padding-top: 33px;
+  }
+
+  .hero-copy h1 {
+    font-size: 42px;
+  }
+
+  .hero-art {
+    min-height: 270px;
+  }
+
+  .message-page {
+    min-height: 320px;
+    padding-top: 75px;
+  }
+}
