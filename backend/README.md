@@ -78,6 +78,28 @@ Oprirea bazei de date, din rădăcina repository-ului:
 podman compose down
 ```
 
+## Date sintetice comune (M0-C-04)
+
+După aplicarea migrațiilor și generarea clientului Prisma, rulează din `backend/`, pe baza locală de dezvoltare:
+
+```powershell
+npm.cmd run db:seed:synthetic
+```
+
+Setul folosește website-ul `demo-store` și produsul `clay-vase`. Evenimentele au timestamp-uri fixe în intervalul `[2026-12-08T10:00:00Z, 2026-12-08T11:01:00Z)`.
+
+| Sesiune | Pagini vizitate, în ordine | Ultima etapă din funnel |
+|---|---|---|
+| A | `/` → `/products` → `/products/clay-vase` → `/cart` → `/checkout` → `/confirmation` | `purchase` |
+| B | `/` → `/products` → `/products/clay-vase` → `/cart` → `/checkout` | `checkout_started` |
+| C | `/` → `/products` → `/products/clay-vase` → `/cart` | `add_to_cart` |
+| D | `/` → `/products` → `/products/clay-vase` | `product_view` |
+| E | `/` | `page_view` |
+
+Setul conține **5 sesiuni, 29 evenimente și 19 page views**. Funnel-ul pe acest set are **5 → 4 → 3 → 2 → 1** sesiuni și o rată de conversie de **20%**.
+
+La a doua rulare, comanda trebuie să raporteze 0 sesiuni și 0 evenimente inserate. Pentru verificare, rulează `npm.cmd run db:studio` și caută în tabelele `Session` și `Event` ID-urile care încep cu `c0400000`, respectiv `c0400001`. Sortează evenimentele unei sesiuni după `timestamp`.
+
 ## Verificări
 
 Din folderul `backend`:
