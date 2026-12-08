@@ -16,9 +16,9 @@ Specificația OpenAPI folosită de Swagger este în `backend/src/docs/openapi.ts
 
 ## Cerințe
 
-- Node.js 24
+- Node.js 24.15 sau o versiune mai nouă din seria 24.x LTS, pentru dezvoltare locală
 - npm
-- Podman Desktop
+- Podman Desktop, cu o mașină Podman pornită și un furnizor Compose configurat conform [README-ului principal](../README.md#12-getting-started)
 
 În PowerShell, folosește `npm.cmd` în loc de `npm`, dacă PowerShell blochează scriptul `npm.ps1`.
 
@@ -55,6 +55,7 @@ Tot din `backend`:
 
 ```powershell
 npm.cmd run db:migrate
+npm.cmd run db:generate
 npm.cmd run db:seed
 ```
 
@@ -97,6 +98,7 @@ npm.cmd run format
 ## Construirea și pornirea imaginii backendului cu Podman
 
 Aceste comenzi pornesc backendul într-un container și îl conectează la PostgreSQL-ul pornit cu `podman compose`.
+Aplică migrațiile și seed-ul din pașii de mai sus dacă pornești cu o bază nouă.
 
 ### 1. Pornește PostgreSQL
 

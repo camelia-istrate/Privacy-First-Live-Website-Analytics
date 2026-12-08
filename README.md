@@ -72,7 +72,7 @@ The demo website will not process real payments or collect personal customer inf
 | Tracking SDK | Vanilla JavaScript |
 | Real-Time Communication | Server-Sent Events (SSE) |
 | Testing | Vitest, Supertest, React Testing Library, Playwright |
-| Infrastructure | Docker, Docker Compose |
+| Infrastructure | Podman Desktop, Compose |
 | Version Control | Git, GitHub |
 | Project Management | GitHub Issues, Milestones, Projects |
 
@@ -173,19 +173,31 @@ Tasks and milestones are managed using GitHub Issues and GitHub Projects.
 
 ### Prerequisites
 
-Planned development requirements:
-
 - Git
-- Node.js LTS
-- npm
-- Docker
-- Docker Compose
+- Node.js 24.15 or later in the 24.x LTS series, with npm, for development outside containers
+- [Podman Desktop on Windows](https://podman-desktop.io/docs/installation/windows-install), with Podman CLI and a running Podman machine (WSL 2 by default)
+- A [Compose provider configured in Podman Desktop](https://podman-desktop.io/docs/compose/setting-up-compose) under **Settings → Resources → Compose**
 
 ### Installation & Configuration
 
-Detailed installation, configuration, database migration, and application startup instructions will be added after the completion of Milestone 0.
+In PowerShell, check that Podman and Compose are available, then start PostgreSQL from the repository root:
 
-### Planned Local Services
+```powershell
+podman info
+podman compose version
+podman compose up -d postgres
+podman compose ps
+```
+
+Once PostgreSQL is healthy, open a separate terminal for each application and follow its setup instructions:
+
+1. [Backend](backend/README.md) — install dependencies, configure the local environment, apply migrations, seed the database, and start the API.
+2. [Analytics Dashboard](dashboard/README.md) — open `http://localhost:5173` after startup and look for **API connected** in the header.
+3. [Demo Website](demo-website/README.md) — start the storefront and open it at `http://localhost:5174`.
+
+The Compose file starts PostgreSQL. Each application README also includes commands for building and running its development image with Podman. PostgreSQL is supplied by its container, and Swagger UI is bundled with the backend.
+
+### Local Services
 
 | Service | URL |
 |---|---|
@@ -212,7 +224,7 @@ The following documentation will be maintained throughout development:
 
 **Under Development**
 
-The project is currently in the Foundation & Architecture phase.
+See [Project Status](PROJECT_STATUS.md) for the current milestone and completed tasks.
 
 ## 15. Authors
 
