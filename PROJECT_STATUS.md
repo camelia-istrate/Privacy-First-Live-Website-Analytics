@@ -58,6 +58,9 @@ M1 — Event Collection & Demo Website
   - Added Vitest and Supertest coverage for health and 404 responses.
   - Added backend setup instructions and verified lint, formatting, tests, and TypeScript compilation.
 
+- **M0-C-05 — Foundation Integration Test** — P1 and P2 confirmed local startup on their machines.
+  - P2 verified PostgreSQL migration and seed with Podman, Swagger UI, the dashboard's `API connected` indicator, and the demo website.
+
 - **M1-P1-01 — Event Validation** (P1) — merged into `develop` in PR #15.
   - Added Zod and defined the event payload schema and inferred TypeScript type.
   - Validates UUIDs, website ID format, event type, sanitized path, referrer domain, and UTC ISO timestamp; rejects extra fields.
@@ -84,5 +87,11 @@ M1 — Event Collection & Demo Website
   - Stores the session in `sessionStorage` and creates a new one after 30 minutes of inactivity.
   - Sends events to `POST /api/events` and handles tracking errors without interrupting the host website.
   - Added the proposed SDK script tag to the demo website; serving the script and end-to-end integration will be completed in M1-P1-07.
+## In Progress
+
+- **M0-C-04 — Shared Synthetic Data** — implemented and verified locally by P2, pending review and merge into `develop`.
+  - Added an optional seed for `demo-store` with 5 sessions, 29 events, and 19 page views.
+  - Verified that rerunning the seed inserts no duplicates and that the expected funnel is 5 → 4 → 3 → 2 → 1 (20% conversion).
+
 ## Next Tasks
 
