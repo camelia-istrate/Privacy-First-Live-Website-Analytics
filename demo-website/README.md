@@ -24,18 +24,18 @@ podman run --rm -p 5174:5174 localhost/privacy-first-demo-website
 
 ## Available routes
 
-| Route           | Page                           |
-| --------------- | ------------------------------ |
-| `/`             | Home                           |
-| `/products`     | Product collection             |
-| `/products/:id` | Product details                |
-| `/cart`         | Shopping bag                   |
-| `/checkout`     | Simulated checkout placeholder |
-| `/confirmation` | Order confirmation placeholder |
+| Route           | Page               |
+| --------------- | ------------------ |
+| `/`             | Home               |
+| `/products`     | Product collection |
+| `/products/:id` | Product details    |
+| `/cart`         | Shopping bag       |
+| `/checkout`     | Simulated checkout |
+| `/confirmation` | Order confirmation |
 
 The products are fictional static examples. Add products from their detail pages, then open the shopping bag to change quantities, remove items, and see the total. The bag stays available while navigating within the store and resets on page reload.
 
-Simulated checkout will be added in a later task and will not request personal or payment details.
+From a non-empty bag, proceed to checkout to review the order and place it. Completing a simulated order empties the bag and shows the confirmation. The confirmation is available until the page reloads or another order is placed. Checkout collects no personal or payment details.
 
 ## Checks
 

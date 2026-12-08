@@ -1,21 +1,31 @@
 import { createContext, useContext, useState, type ReactNode } from 'react'
+import { getCartSummary } from './cartSummary'
 
 export type CartItem = {
   productId: string
   quantity: number
 }
 
-type CartContextValue = {
+type CartState = {
   items: CartItem[]
+  order: ReturnType<typeof getCartSummary> | null
+}
+
+type CartContextValue = CartState & {
   addItem: (productId: string) => void
   changeQuantity: (productId: string, change: -1 | 1) => void
   removeItem: (productId: string) => void
+  placeOrder: () => void
 }
 
 const CartContext = createContext<CartContextValue | null>(null)
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<CartItem[]>([])
+  const [cart, setCart] = useState<CartState>({ items: [], order: null })
+
+  function setItems(update: (items: CartItem[]) => CartItem[]) {
+    setCart((current) => ({ ...current, items: update(current.items) }))
+  }
 
   function addItem(productId: string) {
     setItems((current) => {
@@ -47,9 +57,21 @@ export function CartProvider({ children }: { children: ReactNode }) {
     )
   }
 
+  function placeOrder() {
+    setCart((current) => {
+      const order = getCartSummary(current.items)
+
+      if (order.lines.length === 0) {
+        return current
+      }
+
+      return { items: [], order }
+    })
+  }
+
   return (
     <CartContext.Provider
-      value={{ items, addItem, changeQuantity, removeItem }}
+      value={{ ...cart, addItem, changeQuantity, removeItem, placeOrder }}
     >
       {children}
     </CartContext.Provider>
