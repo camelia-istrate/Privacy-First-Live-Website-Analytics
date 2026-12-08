@@ -51,7 +51,12 @@ M1 — Event Collection & Demo Website
   - Validates UUIDs, website ID format, event type, sanitized path, referrer domain, and UTC ISO timestamp; rejects extra fields.
   - Added 9 schema tests.
 
+- **M1-P1-02 — Session Management Backend** (P1) — implementation complete locally on `feature/session-management`; pending final checks, commit, review, and merge.
+  - Added session creation from the first event, including the website association and initial referrer.
+  - Added activity timestamp updates while preventing older events from moving `lastActivityAt` backwards.
+  - Rejects attempts to associate an existing session with a different website.
+  - Added 4 unit tests; all pass. Backend build succeeds.
+  - Formatted the new session service and test files.
+
 ## Next Tasks
 
-- **P1: M1-P1-02 — Session Management Backend** (`feature/session-management`); depends on M0-P1-02 and M1-P1-01.
-- **P2: M1-P2-01 — Product Catalog** (`feature/product-catalog`); depends on M0-P2-03.
