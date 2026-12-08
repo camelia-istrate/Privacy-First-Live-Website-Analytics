@@ -1,0 +1,53 @@
+import cors from 'cors'
+import express, { type ErrorRequestHandler } from 'express'
+import swaggerUi from 'swagger-ui-express'
+import openApiSpec from './docs/openapi.js'
+
+const app = express()
+
+app.use(
+  cors({
+    origin: ['http://localhost:5173', 'http://localhost:5174'],
+  }),
+)
+app.use(express.json())
+
+app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(openApiSpec))
+
+app.get('/api/health', (_req, res) => {
+  res.status(200).json({
+    success: true,
+    data: { status: 'ok' },
+  })
+})
+
+app.use((_req, res) => {
+  res.status(404).json({
+    success: false,
+    error: { code: 'NOT_FOUND', message: 'Route not found' },
+  })
+})
+
+const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
+  const status =
+    typeof error === 'object' &&
+    error !== null &&
+    'status' in error &&
+    typeof error.status === 'number'
+      ? error.status
+      : 500
+
+  const isClientError = status >= 400 && status < 500
+
+  res.status(status).json({
+    success: false,
+    error: {
+      code: isClientError ? 'BAD_REQUEST' : 'INTERNAL_SERVER_ERROR',
+      message: isClientError ? 'Invalid request' : 'Internal server error',
+    },
+  })
+}
+
+app.use(errorHandler)
+
+export default app
