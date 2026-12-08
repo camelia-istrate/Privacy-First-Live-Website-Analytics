@@ -102,5 +102,10 @@ M1 — Event Collection & Demo Website
   - Implemented quantity changes, item removal, subtotals, the cart total, and an empty-cart state at `/cart`.
   - Verified cart interactions, totals, and reset on page reload in JSDOM. The demo website build and lint checks pass.
 
+- **M1-P2-03 — Simulated Checkout** (P2) — merged into `develop` in PR #23.
+  - Added an order summary at `/checkout` and a simulated order confirmation at `/confirmation`.
+  - Finalizing the order saves the summary and clears the cart in one state update, preventing duplicate submissions. Checkout collects no personal or payment details.
+  - Verified checkout, repeated submission, back navigation, and direct route access in JSDOM. The demo website build and lint checks pass.
+
 ## Next Tasks
 
