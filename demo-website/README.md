@@ -4,7 +4,7 @@ A fictional storefront used to demonstrate the Privacy-First Live Website Analyt
 
 ## Local development
 
-Run these commands from `demo-website/` in PowerShell:
+Use Node.js 24.15 or later in the 24.x LTS series. Run these commands from `demo-website/` in PowerShell:
 
 ```powershell
 npm.cmd ci
@@ -13,13 +13,13 @@ npm.cmd run dev
 
 Open `http://localhost:5174`. The storefront is a standalone React application and does not depend on the analytics dashboard.
 
-## Docker development image
+## Podman development image
 
-From the repository root, build and run the storefront container:
+Start the Podman machine. From the repository root, build and run the storefront container:
 
 ```powershell
-docker build -t privacy-first-demo-website ./demo-website
-docker run --rm -p 5174:5174 privacy-first-demo-website
+podman build -t privacy-first-demo-website ./demo-website
+podman run --rm -p 5174:5174 localhost/privacy-first-demo-website
 ```
 
 ## Available routes

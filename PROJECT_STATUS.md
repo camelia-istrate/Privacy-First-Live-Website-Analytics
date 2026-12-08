@@ -23,6 +23,12 @@ M1 — Event Collection & Demo Website
   - Prepared static sample product data.
   - Documented local setup and startup commands.
 
+- **M0-P2-04 — Frontend Development Environment** (P2) — merged into `develop` in PR #17.
+  - Added container build definitions and ignore files for the dashboard and demo website.
+  - Configured Vitest and Testing Library setup in both frontend applications.
+  - Added a dashboard connection indicator backed by `GET /api/health` and the configured API origin.
+  - Documented startup and verification commands for both frontend applications.
+
 - **M0-P1-01 — Backend Initialization** (P1) — merged into `develop` in PR #8.
   - Initialized the Node.js backend with Express and TypeScript.
   - Added backend scripts for development, build, and start, plus TypeScript configuration.
@@ -51,7 +57,7 @@ M1 — Event Collection & Demo Website
   - Validates UUIDs, website ID format, event type, sanitized path, referrer domain, and UTC ISO timestamp; rejects extra fields.
   - Added 9 schema tests.
 
-- **M1-P1-02 — Session Management Backend** (P1) — implementation complete locally on `feature/session-management`; pending final checks, commit, review, and merge.
+- **M1-P1-02 — Session Management Backend** (P1) — merged into `develop` in PR #16.
   - Added session creation from the first event, including the website association and initial referrer.
   - Added activity timestamp updates while preventing older events from moving `lastActivityAt` backwards.
   - Rejects attempts to associate an existing session with a different website.

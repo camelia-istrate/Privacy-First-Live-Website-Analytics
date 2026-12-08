@@ -2,7 +2,7 @@
 
 ## Local development
 
-Run these commands from `dashboard/` in PowerShell:
+Use Node.js 24.15 or later in the 24.x LTS series. Run these commands from `dashboard/` in PowerShell:
 
 ```powershell
 npm.cmd ci
@@ -15,15 +15,17 @@ the backend origin. The default is `http://localhost:3000`.
 
 The dashboard checks `GET /api/health` when it opens and shows the API
 connection state in the header. The backend must allow browser requests from
-`http://localhost:5173`.
+`http://localhost:5173`. Start the [backend](../backend/README.md) on port
+`3000` to verify that the header shows **API connected**. The browser uses
+`localhost:3000` even when the dashboard runs in a container.
 
-## Docker development image
+## Podman development image
 
-From the repository root, build and run the dashboard container:
+Start the Podman machine. From the repository root, build and run the dashboard container:
 
 ```powershell
-docker build -t privacy-first-dashboard ./dashboard
-docker run --rm -p 5173:5173 --env-file .\dashboard\.env.local privacy-first-dashboard
+podman build -t privacy-first-dashboard ./dashboard
+podman run --rm -p 5173:5173 --env-file .\dashboard\.env.local localhost/privacy-first-dashboard
 ```
 
 The `.env.local` file is created by copying `.env.example` as shown above.
