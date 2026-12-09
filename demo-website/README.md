@@ -37,6 +37,10 @@ The products are fictional static examples. Add products from their detail pages
 
 From a non-empty bag, proceed to checkout to review the order and place it. Completing a simulated order empties the bag and shows the confirmation. The confirmation is available until the page reloads or another order is placed. Checkout collects no personal or payment details.
 
+## Mock tracking
+
+Open the browser console and look for `[Mock tracking]`. Open a product, add it to the bag, and remove it to see `product_view`, `add_to_cart`, and `remove_from_cart`. Add it again, proceed to checkout, and place the simulated order to see `checkout_started` and `purchase`. The mock logs event types locally and requires no backend.
+
 ## Checks
 
 ```powershell
