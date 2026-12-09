@@ -219,6 +219,85 @@ const openApiSpec = {
         },
       },
     },
+    '/api/analytics/pageviews': {
+      get: {
+        tags: ['Analytics'],
+        summary: 'Get daily page view counts over time',
+        description:
+          'Groups page view events by UTC calendar day within [from, to). Dates default to the last seven days. If only one date is supplied, the other is set seven days away. Days without page views are returned with a count of zero in chronological order.',
+        operationId: 'getPageViewsOverTime',
+        parameters: [
+          {
+            name: 'websiteId',
+            in: 'query',
+            schema: {
+              type: 'string',
+              default: 'demo-store',
+              maxLength: 64,
+              pattern: '^[a-zA-Z0-9-]+$',
+            },
+          },
+          {
+            name: 'from',
+            in: 'query',
+            schema: { type: 'string', format: 'date-time' },
+          },
+          {
+            name: 'to',
+            in: 'query',
+            schema: { type: 'string', format: 'date-time' },
+          },
+        ],
+        responses: {
+          '200': {
+            description: 'Daily page view counts in chronological order',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  required: ['success', 'data'],
+                  properties: {
+                    success: { type: 'boolean', enum: [true] },
+                    data: {
+                      type: 'array',
+                      items: {
+                        type: 'object',
+                        required: ['date', 'pageViews'],
+                        properties: {
+                          date: {
+                            type: 'string',
+                            format: 'date',
+                            description:
+                              'UTC calendar date in YYYY-MM-DD format',
+                          },
+                          pageViews: { type: 'integer', minimum: 0 },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          '400': {
+            description: 'Invalid traffic filters',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/ErrorResponse' },
+              },
+            },
+          },
+          '500': {
+            description: 'Internal server error',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/ErrorResponse' },
+              },
+            },
+          },
+        },
+      },
+    },
     '/api/analytics/overview': {
       get: {
         tags: ['Analytics'],

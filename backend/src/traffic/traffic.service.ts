@@ -29,3 +29,41 @@ export async function getTrafficOverview(
 
   return { pageViews, sessions }
 }
+
+export async function getPageViewsOverTime(
+  { websiteId, from, to }: TrafficFilters,
+  db: Pick<Prisma.TransactionClient, 'event'> = prisma,
+) {
+  const events = await db.event.findMany({
+    where: {
+      eventType: 'page_view',
+      timestamp: { gte: from, lt: to },
+      session: { websiteId },
+    },
+    select: { timestamp: true },
+  })
+
+  const pageViewsByDate = new Map<string, number>()
+
+  for (
+    let day = Date.UTC(
+      from.getUTCFullYear(),
+      from.getUTCMonth(),
+      from.getUTCDate(),
+    );
+    day < to.getTime();
+    day += 24 * 60 * 60 * 1000
+  ) {
+    pageViewsByDate.set(new Date(day).toISOString().slice(0, 10), 0)
+  }
+
+  for (const event of events) {
+    const date = event.timestamp.toISOString().slice(0, 10)
+    pageViewsByDate.set(date, (pageViewsByDate.get(date) ?? 0) + 1)
+  }
+
+  return [...pageViewsByDate].map(([date, pageViews]) => ({
+    date,
+    pageViews,
+  }))
+}
