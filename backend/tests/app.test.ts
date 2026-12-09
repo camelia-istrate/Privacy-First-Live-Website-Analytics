@@ -13,6 +13,15 @@ describe('API', () => {
     })
   })
 
+  it('serves the tracking SDK script', async () => {
+    const response = await request(app).get('/tracker.js')
+
+    expect(response.status).toBe(200)
+    expect(response.headers['content-type']).toMatch(/javascript/)
+    expect(response.text).toContain('window.analytics')
+    expect(response.text).toContain('page_view')
+  })
+
   it('returns a standard 404 response for an unknown route', async () => {
     const response = await request(app).get('/api/does-not-exist')
 
