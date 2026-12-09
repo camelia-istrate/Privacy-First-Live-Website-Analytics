@@ -4,17 +4,23 @@ Backendul folosește Node.js, Express, TypeScript, Prisma și PostgreSQL.
 
 ## Rute API disponibile
 
-| Metodă | Rută | Descriere |
-|---|---|---|
-| GET | `http://localhost:3000/api/health` | Verifică dacă backendul răspunde |
-| GET | `http://localhost:3000/api/docs` | Deschide interfața Swagger |
-| POST | `http://localhost:3000/api/events` | Validează și salvează un eveniment de tracking |
-| GET | `http://localhost:3000/api/analytics/paths` | Returnează cele mai frecvente trasee de navigare |
-| GET | `http://localhost:3000/api/analytics/funnel` | Returnează etapele funnel-ului și ratele de conversie și abandon |
-| GET | `http://localhost:3000/api/analytics/overview` | Returnează statisticile generale de trafic pentru perioada selectată |
-
+| Metodă | Rută                                            | Descriere                                                            |
+| ------ | ----------------------------------------------- | -------------------------------------------------------------------- |
+| GET    | `http://localhost:3000/api/health`              | Verifică dacă backendul răspunde                                     |
+| GET    | `http://localhost:3000/api/docs`                | Deschide interfața Swagger                                           |
+| POST   | `http://localhost:3000/api/events`              | Validează și salvează un eveniment de tracking                       |
+| GET    | `http://localhost:3000/api/analytics/paths`     | Returnează cele mai frecvente trasee de navigare                     |
+| GET    | `http://localhost:3000/api/analytics/funnel`    | Returnează etapele funnel-ului și ratele de conversie și abandon     |
+| GET    | `http://localhost:3000/api/analytics/overview`  | Returnează statisticile generale de trafic pentru perioada selectată |
+| GET    | `http://localhost:3000/api/analytics/pageviews` | Returnează numărul zilnic de page views pentru perioada selectată    |
 
 Specificația OpenAPI este în `backend/src/docs/openapi.ts`. Scriptul `/tracker.js` este servit separat de backend.
+
+Endpointul page views folosește filtrele `websiteId`, `from` și `to`, la fel ca ruta overview. Datele sunt grupate pe zile calendaristice UTC pentru intervalul `[from, to)`. Zilele fără evenimente sunt incluse cu `pageViews: 0`, iar rezultatele sunt ordonate cronologic.
+
+```powershell
+Invoke-RestMethod 'http://localhost:3000/api/analytics/pageviews?websiteId=demo-store&from=2026-12-08T10:00:00Z&to=2026-12-11T00:00:00Z' | ConvertTo-Json -Depth 6
+```
 
 Exemplu de interogare pentru datele sintetice:
 
@@ -52,7 +58,6 @@ window.analytics.track('add_to_cart')
 ```
 
 Evenimentele sunt trimise către `POST /api/events`. Un răspuns HTTP `201` indică acceptarea evenimentului. Pentru magazinul demonstrativ, tagul SDK este configurat în `demo-website/index.html`. Backend-ul permite origin-ul local `http://localhost:5174` prin configurația CORS existentă.
-
 
 ## Cerințe
 
@@ -175,13 +180,13 @@ npm.cmd run db:seed:synthetic
 
 Setul folosește website-ul `demo-store` și produsul `clay-vase`. Evenimentele au timestamp-uri fixe în intervalul `[2026-12-08T10:00:00Z, 2026-12-08T11:01:00Z)`.
 
-| Sesiune | Pagini vizitate, în ordine | Ultima etapă din funnel |
-|---|---|---|
-| A | `/` → `/products` → `/products/clay-vase` → `/cart` → `/checkout` → `/confirmation` | `purchase` |
-| B | `/` → `/products` → `/products/clay-vase` → `/cart` → `/checkout` | `checkout_started` |
-| C | `/` → `/products` → `/products/clay-vase` → `/cart` | `add_to_cart` |
-| D | `/` → `/products` → `/products/clay-vase` | `product_view` |
-| E | `/` | `page_view` |
+| Sesiune | Pagini vizitate, în ordine                                                          | Ultima etapă din funnel |
+| ------- | ----------------------------------------------------------------------------------- | ----------------------- |
+| A       | `/` → `/products` → `/products/clay-vase` → `/cart` → `/checkout` → `/confirmation` | `purchase`              |
+| B       | `/` → `/products` → `/products/clay-vase` → `/cart` → `/checkout`                   | `checkout_started`      |
+| C       | `/` → `/products` → `/products/clay-vase` → `/cart`                                 | `add_to_cart`           |
+| D       | `/` → `/products` → `/products/clay-vase`                                           | `product_view`          |
+| E       | `/`                                                                                 | `page_view`             |
 
 Setul conține **5 sesiuni, 29 evenimente și 19 page views**. Funnel-ul pe acest set are **5 → 4 → 3 → 2 → 1** sesiuni și o rată de conversie de **20%**.
 

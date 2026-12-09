@@ -160,6 +160,12 @@ M2 — Traffic & Behavior Analytics
   - Documented the endpoint in Swagger and the backend README.
   - Added two service tests for the counts and empty results. All 55 backend tests pass; lint, build, and Prettier checks for the task files pass.
   - Verified the endpoint through Podman Compose.
+  
+- **M2-P1-02 — Page Views Over Time API** (P1) — implementat local pe `feature/pageviews-analytics`.
+  - Adăugat `GET /api/analytics/pageviews`, cu filtrele comune `websiteId`, `from` și `to`.
+  - Agregă page views pe zile UTC, completează zilele fără evenimente cu zero și returnează rezultatele cronologic.
+  - Documentat endpointul în OpenAPI și în backend README.
+  - Adăugate teste pentru agregare, intervale fără evenimente, filtre și răspunsurile rutei. Toate verificările backendului trec.
 
 ## Merged Changes Pending Integration Verification
 

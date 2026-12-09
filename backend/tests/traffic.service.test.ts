@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
-import { getTrafficOverview } from '../src/traffic/traffic.service.js'
+import {
+  getPageViewsOverTime,
+  getTrafficOverview,
+} from '../src/traffic/traffic.service.js'
 
 vi.mock('../src/db/prisma.js', () => ({ prisma: {} }))
 
@@ -47,5 +50,59 @@ describe('getTrafficOverview', () => {
     } as never)
 
     expect(result).toEqual({ pageViews: 0, sessions: 0 })
+  })
+
+  it('groups page views by UTC date and fills missing dates with zero', async () => {
+    const findMany = vi.fn().mockResolvedValue([
+      { timestamp: new Date('2026-12-10T09:00:00Z') },
+      { timestamp: new Date('2026-12-08T10:00:00Z') },
+      { timestamp: new Date('2026-12-08T11:00:00Z') },
+    ])
+
+    const result = await getPageViewsOverTime(
+      {
+        websiteId: 'demo-store',
+        from: new Date('2026-12-08T00:00:00Z'),
+        to: new Date('2026-12-11T00:00:00Z'),
+      },
+      { event: { findMany } } as never,
+    )
+
+    expect(result).toEqual([
+      { date: '2026-12-08', pageViews: 2 },
+      { date: '2026-12-09', pageViews: 0 },
+      { date: '2026-12-10', pageViews: 1 },
+    ])
+
+    expect(findMany).toHaveBeenCalledWith({
+      where: {
+        eventType: 'page_view',
+        timestamp: {
+          gte: new Date('2026-12-08T00:00:00Z'),
+          lt: new Date('2026-12-11T00:00:00Z'),
+        },
+        session: { websiteId: 'demo-store' },
+      },
+      select: { timestamp: true },
+    })
+  })
+
+  it('returns zero page views for every date when there are no events', async () => {
+    const findMany = vi.fn().mockResolvedValue([])
+
+    const result = await getPageViewsOverTime(
+      {
+        websiteId: 'demo-store',
+        from: new Date('2026-12-08T00:00:00Z'),
+        to: new Date('2026-12-11T00:00:00Z'),
+      },
+      { event: { findMany } } as never,
+    )
+
+    expect(result).toEqual([
+      { date: '2026-12-08', pageViews: 0 },
+      { date: '2026-12-09', pageViews: 0 },
+      { date: '2026-12-10', pageViews: 0 },
+    ])
   })
 })
