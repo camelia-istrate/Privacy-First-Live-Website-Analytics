@@ -136,6 +136,11 @@ M1 — Event Collection & Demo Website
   - Connected product views, cart additions and removals, checkout starts, and successful simulated purchases.
   - Verified event order, abandoned checkout, and duplicate submission handling in JSDOM with React StrictMode. The demo website build and lint checks pass.
 
+- **M1-P2-06 — Demo Website Testing** (P2) — merged into `develop` in PR #29.
+  - Added nine automated tests for storefront navigation, catalog, shopping bag, simulated checkout, and tracking.
+  - Verified that abandoning checkout emits no purchase event, repeated submission emits only one purchase, and checkout works when the SDK is missing or throws.
+  - All nine tests pass in JSDOM with a simulated SDK. The demo website build and lint checks pass.
+
 ## Merged Changes Pending Integration Verification
 
 - **M1-P2-05 — Real SDK Integration** (P2) — frontend changes merged into `develop` in PR #28.
