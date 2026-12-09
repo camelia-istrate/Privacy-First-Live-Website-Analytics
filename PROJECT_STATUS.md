@@ -146,6 +146,11 @@ M1 — Event Collection & Demo Website
   - Groups identical paths and returns the session count and last observed page for each path.
   - Added three automated tests and verified the five expected paths and the exclusive upper time bound against synthetic data in PostgreSQL. All 30 backend tests, lint, and TypeScript compilation pass.
 
+- **M2-P2-02 — Navigation Paths API** (P2) — merged into `develop` in PR #31.
+  - Added `GET /api/analytics/paths` with website and date filters and a configurable result limit. Returns paths ordered by session count.
+  - Documented the endpoint in Swagger and the backend README.
+  - Added 12 automated route test cases and verified the expected results against synthetic PostgreSQL data with `limit=3`. All 42 backend tests, lint, and TypeScript compilation pass.
+
 ## Merged Changes Pending Integration Verification
 
 - **M1-P2-05 — Real SDK Integration** (P2) — frontend changes merged into `develop` in PR #28.
