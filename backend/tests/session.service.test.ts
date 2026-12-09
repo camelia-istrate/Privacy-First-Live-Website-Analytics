@@ -9,8 +9,9 @@ vi.mock('../src/db/prisma.js', () => ({
   prisma: {
     session: {
       findUnique: vi.fn(),
-      create: vi.fn(),
-      update: vi.fn(),
+      createMany: vi.fn(),
+      updateMany: vi.fn(),
+      findUniqueOrThrow: vi.fn(),
     },
   },
 }))
@@ -37,18 +38,24 @@ describe('registerSessionActivity', () => {
 
   it('creates a session for the first event', async () => {
     vi.mocked(prisma.session.findUnique).mockResolvedValue(null)
-    vi.mocked(prisma.session.create).mockResolvedValue(existingSession as never)
+    vi.mocked(prisma.session.createMany).mockResolvedValue({ count: 1 })
+    vi.mocked(prisma.session.findUnique)
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce(existingSession as never)
 
     await registerSessionActivity(activity)
 
-    expect(prisma.session.create).toHaveBeenCalledWith({
-      data: {
-        id: activity.sessionId,
-        websiteId: activity.websiteId,
-        startedAt: new Date(activity.timestamp),
-        lastActivityAt: new Date(activity.timestamp),
-        referrerDomain: activity.referrerDomain,
-      },
+    expect(prisma.session.createMany).toHaveBeenCalledWith({
+      data: [
+        {
+          id: activity.sessionId,
+          websiteId: activity.websiteId,
+          startedAt: new Date(activity.timestamp),
+          lastActivityAt: new Date(activity.timestamp),
+          referrerDomain: activity.referrerDomain,
+        },
+      ],
+      skipDuplicates: true,
     })
   })
 
@@ -56,15 +63,19 @@ describe('registerSessionActivity', () => {
     vi.mocked(prisma.session.findUnique).mockResolvedValue(
       existingSession as never,
     )
-    vi.mocked(prisma.session.update).mockResolvedValue({
+    vi.mocked(prisma.session.updateMany).mockResolvedValue({ count: 1 })
+    vi.mocked(prisma.session.findUniqueOrThrow).mockResolvedValue({
       ...existingSession,
       lastActivityAt: new Date(activity.timestamp),
     } as never)
 
     await registerSessionActivity(activity)
 
-    expect(prisma.session.update).toHaveBeenCalledWith({
-      where: { id: activity.sessionId },
+    expect(prisma.session.updateMany).toHaveBeenCalledWith({
+      where: {
+        id: activity.sessionId,
+        lastActivityAt: { lt: new Date(activity.timestamp) },
+      },
       data: { lastActivityAt: new Date(activity.timestamp) },
     })
   })
@@ -79,15 +90,19 @@ describe('registerSessionActivity', () => {
     vi.mocked(prisma.session.findUnique).mockResolvedValue(
       existingSession as never,
     )
-    vi.mocked(prisma.session.update).mockResolvedValue({
+    vi.mocked(prisma.session.updateMany).mockResolvedValue({ count: 1 })
+    vi.mocked(prisma.session.findUniqueOrThrow).mockResolvedValue({
       ...existingSession,
       lastActivityAt: new Date(laterActivity.timestamp),
     } as never)
 
     const result = await registerSessionActivity(laterActivity)
 
-    expect(prisma.session.update).toHaveBeenCalledWith({
-      where: { id: activity.sessionId },
+    expect(prisma.session.updateMany).toHaveBeenCalledWith({
+      where: {
+        id: activity.sessionId,
+        lastActivityAt: { lt: new Date(laterActivity.timestamp) },
+      },
       data: { lastActivityAt: new Date(laterActivity.timestamp) },
     })
     expect(result.referrerDomain).toBe('google.com')
@@ -105,7 +120,7 @@ describe('registerSessionActivity', () => {
 
     const result = await registerSessionActivity(activity)
 
-    expect(prisma.session.update).not.toHaveBeenCalled()
+    expect(prisma.session.updateMany).not.toHaveBeenCalled()
     expect(result).toEqual(sessionWithRecentActivity)
   })
 
@@ -119,6 +134,6 @@ describe('registerSessionActivity', () => {
       SessionWebsiteConflictError,
     )
 
-    expect(prisma.session.update).not.toHaveBeenCalled()
+    expect(prisma.session.updateMany).not.toHaveBeenCalled()
   })
 })

@@ -2,10 +2,11 @@ FROM node:24-alpine
 
 WORKDIR /app
 
-COPY package*.json ./
+COPY backend/package*.json ./
 RUN npm ci
 
-COPY . .
+COPY backend/ ./
+COPY tracking-sdk/tracker.js /tracking-sdk/tracker.js
 
 RUN DATABASE_URL="postgresql://build:build@localhost:5432/build" npm run build
 

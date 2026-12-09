@@ -22,32 +22,53 @@ export async function registerSessionActivity(
 ) {
   const eventTime = new Date(activity.timestamp)
 
-  const existingSession = await db.session.findUnique({
+  let existingSession = await db.session.findUnique({
     where: { id: activity.sessionId },
   })
 
-  if (existingSession) {
-    if (existingSession.websiteId !== activity.websiteId) {
-      throw new SessionWebsiteConflictError()
-    }
+  if (!existingSession) {
+    // Let PostgreSQL arbitrate simultaneous first events for the same session.
+    // The losing insert is ignored, then both requests continue against the
+    // same persisted session.
+    await db.session.createMany({
+      data: [
+        {
+          id: activity.sessionId,
+          websiteId: activity.websiteId,
+          startedAt: eventTime,
+          lastActivityAt: eventTime,
+          referrerDomain: activity.referrerDomain,
+        },
+      ],
+      skipDuplicates: true,
+    })
 
-    if (eventTime > existingSession.lastActivityAt) {
-      return db.session.update({
-        where: { id: activity.sessionId },
-        data: { lastActivityAt: eventTime },
-      })
-    }
-
-    return existingSession
+    existingSession = await db.session.findUnique({
+      where: { id: activity.sessionId },
+    })
   }
 
-  return db.session.create({
-    data: {
-      id: activity.sessionId,
-      websiteId: activity.websiteId,
-      startedAt: eventTime,
-      lastActivityAt: eventTime,
-      referrerDomain: activity.referrerDomain,
-    },
-  })
+  if (!existingSession) {
+    throw new Error('Session could not be created or loaded')
+  }
+
+  if (existingSession.websiteId !== activity.websiteId) {
+    throw new SessionWebsiteConflictError()
+  }
+
+  if (eventTime > existingSession.lastActivityAt) {
+    await db.session.updateMany({
+      where: {
+        id: activity.sessionId,
+        lastActivityAt: { lt: eventTime },
+      },
+      data: { lastActivityAt: eventTime },
+    })
+
+    return db.session.findUniqueOrThrow({
+      where: { id: activity.sessionId },
+    })
+  }
+
+  return existingSession
 }

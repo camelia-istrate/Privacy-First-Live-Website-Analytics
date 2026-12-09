@@ -156,7 +156,7 @@ podman compose up -d postgres
 Tot din rădăcina repository-ului:
 
 ```powershell
-podman build -t privacy-analytics-backend -f backend/Dockerfile backend
+podman build -t privacy-analytics-backend -f backend/Dockerfile .
 ```
 
 ### 3. Pornește backendul în container

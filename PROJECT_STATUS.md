@@ -2,7 +2,7 @@
 
 ## Current Milestone
 
-M1 — Event Collection & Demo Website
+M2 — Traffic & Behavior Analytics
 
 ## Completed Tasks
 
@@ -114,7 +114,8 @@ M1 — Event Collection & Demo Website
   - Documented local SDK integration in the backend README.
  - All 27 backend tests pass, and lint passes. Formatting check still reports 6 unchanged files; build has not been run.
   - Browser verification confirmed that `page_view` and `add_to_cart` return HTTP 201 and reuse the same session ID.
-  - Local integration is verified; Podman integration remains unverified.
+  - Verified the complete Compose integration: `GET /tracker.js` returns HTTP 200; direct product access sends `page_view` and `product_view` with HTTP 201, distinct event IDs, and the same session ID; `add_to_cart` is also accepted with HTTP 201.
+  - The Compose backend image includes `tracking-sdk/tracker.js`, and the SDK route works from the container.
 
 - **M1-P2-01 — Product Catalog** (P2) — implemented in PR #21.
   - Defined the `Product` type and reused the three static products in the catalog and detail pages.
@@ -141,13 +142,18 @@ M1 — Event Collection & Demo Website
   - Verified that abandoning checkout emits no purchase event, repeated submission emits only one purchase, and checkout works when the SDK is missing or throws.
   - All nine tests pass in JSDOM with a simulated SDK. The demo website build and lint checks pass.
 
-## Merged Changes Pending Integration Verification
+## Integration Verification
 
-- **M1-P2-05 — Real SDK Integration** (P2) — frontend changes merged into `develop` in PR #28.
-  - Connected the store tracking wrapper to the real SDK and verified that checkout still works when tracking is unavailable.
-  - In a local test with the real SDK and PostgreSQL, 12 of 14 events were persisted. Two valid events at the start of a new session received `409 DUPLICATE_EVENT`.
+- **M1-P2-05 — Real SDK Integration** (P2) — frontend changes merged into `develop` in PR #28 and verified through Compose.
+  - Confirmed that checkout persists exactly one additional `purchase` event in PostgreSQL.
+- **M1-C-01 — Event Collection Integration** (P1 and P2) — completed and verified through Compose.
+  - Built and started the full Compose stack; PostgreSQL reported healthy.
+  - Sent two simultaneous events with different event IDs and the same new session ID; both returned HTTP 201. Retrying one of those event IDs returned HTTP 409 as expected.
+  - Confirmed `page_view`, `product_view`, and `add_to_cart` collection, and verified the purchase count increased by exactly one after one completed checkout.
+  - Marked Milestone 1 complete; work moves to Milestone 2.
 
 ## Next Tasks
 
-- **M1-C-01 — Event Collection Integration** (P1 and P2) — follow up on serving `tracker.js` through Compose and handling concurrent requests at session creation. Rerun the browser-to-PostgreSQL check after both fixes.
+- **M2-P1-01 — Traffic Overview API** (P1).
+- **M2-P2-01 — Navigation Paths Algorithm** (P2).
 
