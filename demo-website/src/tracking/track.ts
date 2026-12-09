@@ -5,6 +5,18 @@ export type StoreEvent =
   | 'checkout_started'
   | 'purchase'
 
+declare global {
+  interface Window {
+    analytics?: {
+      track: (eventType: StoreEvent) => void
+    }
+  }
+}
+
 export function track(eventType: StoreEvent) {
-  console.info('[Mock tracking]', eventType)
+  try {
+    window.analytics?.track(eventType)
+  } catch {
+    // Tracking failures must not interrupt store actions.
+  }
 }
