@@ -172,6 +172,11 @@ M2 — Traffic & Behavior Analytics
   - Calculates overall conversion and drop-off rates, returning `null` when a rate cannot be calculated.
   - Added four automated tests and verified the expected 5 → 4 → 3 → 2 → 1 session counts and 20% overall conversion against synthetic PostgreSQL data. All 46 backend tests, build, and lint pass.
 
+- **M2-P2-04 — Conversion Funnel API** (P2) — merged into `develop` in PR #33.
+  - Added `GET /api/analytics/funnel` with shared website and date filters. Returns session counts, drop-off rates, and overall conversion.
+  - Documented the endpoint in Swagger and the backend README.
+  - Added seven automated route test cases and verified the expected 5 → 4 → 3 → 2 → 1 session counts and 20% conversion against synthetic PostgreSQL data. All 53 backend tests, build, and lint pass.
+
 ## Merged Changes Pending Integration Verification
 
 - **M1-P2-05 — Real SDK Integration** (P2) — frontend changes merged into `develop` in PR #28.
