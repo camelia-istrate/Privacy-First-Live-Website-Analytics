@@ -136,5 +136,13 @@ M1 — Event Collection & Demo Website
   - Connected product views, cart additions and removals, checkout starts, and successful simulated purchases.
   - Verified event order, abandoned checkout, and duplicate submission handling in JSDOM with React StrictMode. The demo website build and lint checks pass.
 
+## Merged Changes Pending Integration Verification
+
+- **M1-P2-05 — Real SDK Integration** (P2) — frontend changes merged into `develop` in PR #28.
+  - Connected the store tracking wrapper to the real SDK and verified that checkout still works when tracking is unavailable.
+  - In a local test with the real SDK and PostgreSQL, 12 of 14 events were persisted. Two valid events at the start of a new session received `409 DUPLICATE_EVENT`.
+
 ## Next Tasks
+
+- **M1-C-01 — Event Collection Integration** (P1 and P2) — follow up on serving `tracker.js` through Compose and handling concurrent requests at session creation. Rerun the browser-to-PostgreSQL check after both fixes.
 
