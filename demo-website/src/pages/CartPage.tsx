@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { useCart } from '../cart/CartContext'
 import { getCartSummary } from '../cart/cartSummary'
 import { productPriceFormatter } from '../data/products'
+import { track } from '../tracking/track'
 import './pages.css'
 
 export default function CartPage() {
@@ -54,7 +55,10 @@ export default function CartPage() {
               className="cart-remove"
               type="button"
               aria-label={`Remove ${product.name}`}
-              onClick={() => removeItem(product.id)}
+              onClick={() => {
+                removeItem(product.id)
+                track('remove_from_cart')
+              }}
             >
               Remove
             </button>

@@ -1,12 +1,24 @@
+import { useEffect, useRef } from 'react'
 import { Link, useParams } from 'react-router'
 import { useCart } from '../cart/CartContext'
 import { productPriceFormatter, products } from '../data/products'
+import { track } from '../tracking/track'
 import './pages.css'
 
 export default function ProductDetailsPage() {
   const { id } = useParams()
   const { items, addItem } = useCart()
   const product = products.find((item) => item.id === id)
+  const productId = product?.id
+  const viewedProduct = useRef<string | undefined>(undefined)
+
+  useEffect(() => {
+    if (productId && viewedProduct.current !== productId) {
+      track('product_view')
+    }
+
+    viewedProduct.current = productId
+  }, [productId])
 
   if (!product) {
     return (
@@ -42,7 +54,10 @@ export default function ProductDetailsPage() {
           <button
             className="store-button"
             type="button"
-            onClick={() => addItem(product.id)}
+            onClick={() => {
+              addItem(product.id)
+              track('add_to_cart')
+            }}
           >
             Add to bag
           </button>
