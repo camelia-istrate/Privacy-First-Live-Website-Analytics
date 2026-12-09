@@ -9,9 +9,18 @@ Backendul folosește Node.js, Express, TypeScript, Prisma și PostgreSQL.
 | GET | `http://localhost:3000/api/health` | Verifică dacă backendul răspunde |
 | GET | `http://localhost:3000/api/docs` | Deschide interfața Swagger |
 | POST | `http://localhost:3000/api/events` | Validează și salvează un eveniment de tracking |
+| GET | `http://localhost:3000/api/analytics/paths` | Returnează cele mai frecvente trasee de navigare |
 
 
-Specificația OpenAPI este în `backend/src/docs/openapi.ts`. Ea documentează `GET /api/health` și `POST /api/events`. Scriptul `/tracker.js` este o resursă JavaScript servită de backend, nu o rută API documentată în Swagger.
+Specificația OpenAPI este în `backend/src/docs/openapi.ts`. Scriptul `/tracker.js` este servit separat de backend.
+
+Exemplu de interogare pentru datele sintetice:
+
+```powershell
+Invoke-RestMethod 'http://localhost:3000/api/analytics/paths?websiteId=demo-store&from=2026-12-08T10:00:00Z&to=2026-12-08T11:01:00Z&limit=3' | ConvertTo-Json -Depth 6
+```
+
+Implicit, ruta folosește site-ul `demo-store`, ultimele șapte zile și cel mult 10 trasee. Dacă trimiți doar `from` sau `to`, cealaltă dată este calculată la șapte zile distanță. `limit` acceptă valori întregi între 1 și 100. Rezultatele sunt ordonate după numărul de sesiuni, descrescător.
 
 ## Integrarea Tracking SDK
 

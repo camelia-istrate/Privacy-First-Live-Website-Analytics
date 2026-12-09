@@ -152,8 +152,20 @@ M2 — Traffic & Behavior Analytics
   - Confirmed `page_view`, `product_view`, and `add_to_cart` collection, and verified the purchase count increased by exactly one after one completed checkout.
   - Marked Milestone 1 complete; work moves to Milestone 2.
 
+## Merged Changes Pending Integration Verification
+
+- **M2-P2-01 — Navigation Paths Algorithm** (P2) — merged into `develop` in PR #30.
+  - Reconstructs navigation paths from ordered page views for sessions that started in the selected interval.
+  - Groups identical paths and returns the session count and last observed page for each path.
+  - Added three automated tests and verified the five expected paths and the exclusive upper time bound against synthetic data in PostgreSQL. All 30 backend tests, lint, and TypeScript compilation pass.
+
+- **M2-P2-02 — Navigation Paths API** (P2) — merged into `develop` in PR #31.
+  - Added `GET /api/analytics/paths` with website and date filters and a configurable result limit. Returns paths ordered by session count.
+  - Documented the endpoint in Swagger and the backend README.
+  - Added 12 automated route test cases and verified the expected results against synthetic PostgreSQL data with `limit=3`. All 42 backend tests, lint, and TypeScript compilation pass.
+
+
 ## Next Tasks
 
 - **M2-P1-01 — Traffic Overview API** (P1).
-- **M2-P2-01 — Navigation Paths Algorithm** (P2).
 
