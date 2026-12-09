@@ -99,6 +99,13 @@ M1 — Event Collection & Demo Website
   - Back/forward navigation and backend persistence have not been verified yet.
   - Verified in the browser that the initial page, SPA route changes, and back/forward navigation generate the expected events.
 
+- **M1-P1-06 — Referrer & Privacy Filtering** (P1) — implemented on `feature/referrer-tracking`.
+  - Tracks only the external referrer hostname; ignores same-host referrers and does not send the full referrer URL.
+  - Sends the normalized pathname without query parameters or fragments.
+  - Preserves the initial referrer for the session; later events do not overwrite it.
+  - Added tests for accepting a referrer domain and preserving the initial session referrer.
+  - Backend test suite passes: 26 tests across 5 files. Backend build passes.
+
 - **M1-P2-01 — Product Catalog** (P2) — implemented in PR #21.
   - Defined the `Product` type and reused the three static products in the catalog and detail pages.
   - Added a responsive catalog at `/products` and individual product pages at `/products/:id`, with a return link for unknown product IDs.

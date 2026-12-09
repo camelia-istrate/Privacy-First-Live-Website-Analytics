@@ -88,4 +88,13 @@ describe('eventSchema', () => {
       }).success,
     ).toBe(false)
   })
+
+  it('accepts a referrer domain without a URL', () => {
+    expect(
+      eventSchema.safeParse({
+        ...validEvent,
+        referrerDomain: 'google.com',
+      }).success,
+    ).toBe(true)
+  })
 })

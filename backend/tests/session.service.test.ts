@@ -69,6 +69,30 @@ describe('registerSessionActivity', () => {
     })
   })
 
+  it('preserves the initial referrer for later events', async () => {
+    const laterActivity = {
+      ...activity,
+      timestamp: '2026-11-26T10:30:00Z',
+      referrerDomain: 'bing.com',
+    }
+
+    vi.mocked(prisma.session.findUnique).mockResolvedValue(
+      existingSession as never,
+    )
+    vi.mocked(prisma.session.update).mockResolvedValue({
+      ...existingSession,
+      lastActivityAt: new Date(laterActivity.timestamp),
+    } as never)
+
+    const result = await registerSessionActivity(laterActivity)
+
+    expect(prisma.session.update).toHaveBeenCalledWith({
+      where: { id: activity.sessionId },
+      data: { lastActivityAt: new Date(laterActivity.timestamp) },
+    })
+    expect(result.referrerDomain).toBe('google.com')
+  })
+
   it('does not move lastActivityAt backwards for an older event', async () => {
     const sessionWithRecentActivity = {
       ...existingSession,
