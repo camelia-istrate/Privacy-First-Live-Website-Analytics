@@ -3,6 +3,7 @@ import express, { type ErrorRequestHandler } from 'express'
 import swaggerUi from 'swagger-ui-express'
 import openApiSpec from './docs/openapi.js'
 import eventRoutes from './events/event.routes.js'
+import path from 'node:path'
 
 const app = express()
 
@@ -20,6 +21,15 @@ app.get('/api/health', (_req, res) => {
     success: true,
     data: { status: 'ok' },
   })
+})
+
+app.get('/tracker.js', (_req, res, next) => {
+  res.sendFile(
+    path.resolve(process.cwd(), '../tracking-sdk/tracker.js'),
+    (error) => {
+      if (error) next(error)
+    },
+  )
 })
 
 app.use('/api/events', eventRoutes)

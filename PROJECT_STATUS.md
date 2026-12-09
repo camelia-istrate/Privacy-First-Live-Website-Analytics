@@ -106,6 +106,16 @@ M1 — Event Collection & Demo Website
   - Added tests for accepting a referrer domain and preserving the initial session referrer.
   - Backend test suite passes: 26 tests across 5 files. Backend build passes.
 
+- **M1-P1-07 — SDK Distribution & Collection Tests** (P1) — implemented locally on `feature/sdk-distribution`.
+  - Added `GET /tracker.js` to serve the Tracking SDK from the backend.
+  - Added a Supertest check for the SDK route and its JavaScript response.
+  - Verified in the browser that the demo website loads the SDK and that `page_view` and `add_to_cart` events are accepted with HTTP 201 responses.
+  - Confirmed that the existing CORS configuration allows requests from `http://localhost:5174`.
+  - Documented local SDK integration in the backend README.
+ - All 27 backend tests pass, and lint passes. Formatting check still reports 6 unchanged files; build has not been run.
+  - Browser verification confirmed that `page_view` and `add_to_cart` return HTTP 201 and reuse the same session ID.
+  - Local integration is verified; Podman integration remains unverified.
+
 - **M1-P2-01 — Product Catalog** (P2) — implemented in PR #21.
   - Defined the `Product` type and reused the three static products in the catalog and detail pages.
   - Added a responsive catalog at `/products` and individual product pages at `/products/:id`, with a return link for unknown product IDs.

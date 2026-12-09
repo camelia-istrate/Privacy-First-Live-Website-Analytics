@@ -10,9 +10,30 @@ Backendul folosește Node.js, Express, TypeScript, Prisma și PostgreSQL.
 | GET | `http://localhost:3000/api/docs` | Deschide interfața Swagger |
 | POST | `http://localhost:3000/api/events` | Validează și salvează un eveniment de tracking |
 
-Specificația OpenAPI folosită de Swagger este în `backend/src/docs/openapi.ts`.
 
-În prezent, specificația documentează ruta health. Rutele noi trebuie adăugate în acel fișier pentru a apărea în Swagger.
+Specificația OpenAPI este în `backend/src/docs/openapi.ts`. Ea documentează `GET /api/health` și `POST /api/events`. Scriptul `/tracker.js` este o resursă JavaScript servită de backend, nu o rută API documentată în Swagger.
+
+## Integrarea Tracking SDK
+
+În dezvoltarea locală, pornește backend-ul și verifică faptul că SDK-ul este servit deschizând `http://localhost:3000/tracker.js`. Browserul va afișa cod JavaScript. Această verificare confirmă disponibilitatea scriptului; pentru integrarea pe un website, adaugă tagul de mai jos în pagina HTML:
+
+```html
+<script
+  defer
+  src="http://localhost:3000/tracker.js"
+  data-website-id="demo-store"
+  data-api-url="http://localhost:3000/api/events"
+></script>
+```
+
+Înlocuiește `demo-store` cu ID-ul website-ului monitorizat. SDK-ul trimite automat evenimente `page_view`. Pentru a trimite un eveniment personalizat din consola browserului sau din codul website-ului, folosește:
+
+```javascript
+window.analytics.track('add_to_cart')
+```
+
+Evenimentele sunt trimise către `POST /api/events`. Un răspuns HTTP `201` indică acceptarea evenimentului. Pentru magazinul demonstrativ, tagul SDK este configurat în `demo-website/index.html`. Backend-ul permite origin-ul local `http://localhost:5174` prin configurația CORS existentă.
+
 
 ## Cerințe
 
