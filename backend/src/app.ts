@@ -3,6 +3,7 @@ import express, { type ErrorRequestHandler } from 'express'
 import swaggerUi from 'swagger-ui-express'
 import openApiSpec from './docs/openapi.js'
 import eventRoutes from './events/event.routes.js'
+import navigationRoutes from './navigation/navigation.routes.js'
 import path from 'node:path'
 
 const app = express()
@@ -33,6 +34,7 @@ app.get('/tracker.js', (_req, res, next) => {
 })
 
 app.use('/api/events', eventRoutes)
+app.use('/api/analytics', navigationRoutes)
 
 app.use((_req, res) => {
   res.status(404).json({

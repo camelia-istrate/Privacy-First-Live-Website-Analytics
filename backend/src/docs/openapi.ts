@@ -23,6 +23,100 @@ const openApiSpec = {
     },
   ],
   paths: {
+    '/api/analytics/paths': {
+      get: {
+        tags: ['Analytics'],
+        summary: 'List the most frequent navigation paths',
+        description:
+          'Includes sessions started in [from, to) and their page views before to. Dates default to the last seven days. If only one date is supplied, the other is set seven days away.',
+        operationId: 'getNavigationPaths',
+        parameters: [
+          {
+            name: 'websiteId',
+            in: 'query',
+            schema: {
+              type: 'string',
+              default: 'demo-store',
+              maxLength: 64,
+              pattern: '^[a-zA-Z0-9-]+$',
+            },
+          },
+          {
+            name: 'from',
+            in: 'query',
+            schema: { type: 'string', format: 'date-time' },
+          },
+          {
+            name: 'to',
+            in: 'query',
+            schema: { type: 'string', format: 'date-time' },
+          },
+          {
+            name: 'limit',
+            in: 'query',
+            schema: { type: 'integer', minimum: 1, maximum: 100, default: 10 },
+          },
+        ],
+        responses: {
+          '200': {
+            description:
+              'Navigation paths in descending order of session count',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  required: ['success', 'data'],
+                  properties: {
+                    success: { type: 'boolean', enum: [true] },
+                    data: {
+                      type: 'object',
+                      required: ['paths'],
+                      properties: {
+                        paths: {
+                          type: 'array',
+                          items: {
+                            type: 'object',
+                            required: [
+                              'path',
+                              'sessionCount',
+                              'lastObservedPage',
+                            ],
+                            properties: {
+                              path: {
+                                type: 'array',
+                                items: { type: 'string' },
+                              },
+                              sessionCount: { type: 'integer', minimum: 1 },
+                              lastObservedPage: { type: 'string' },
+                            },
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          '400': {
+            description: 'Invalid navigation filters',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/ErrorResponse' },
+              },
+            },
+          },
+          '500': {
+            description: 'Internal server error',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/ErrorResponse' },
+              },
+            },
+          },
+        },
+      },
+    },
     '/api/health': {
       get: {
         tags: ['Health'],
