@@ -6,6 +6,7 @@ import eventRoutes from './events/event.routes.js'
 import navigationRoutes from './navigation/navigation.routes.js'
 import funnelRoutes from './funnels/funnel.routes.js'
 import path from 'node:path'
+import trafficRoutes from './traffic/traffic.routes.js'
 
 const app = express()
 
@@ -37,6 +38,7 @@ app.get('/tracker.js', (_req, res, next) => {
 app.use('/api/events', eventRoutes)
 app.use('/api/analytics', navigationRoutes)
 app.use('/api/analytics', funnelRoutes)
+app.use('/api/analytics', trafficRoutes)
 
 app.use((_req, res) => {
   res.status(404).json({
