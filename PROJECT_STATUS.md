@@ -164,6 +164,16 @@ M2 — Traffic & Behavior Analytics
   - Documented the endpoint in Swagger and the backend README.
   - Added 12 automated route test cases and verified the expected results against synthetic PostgreSQL data with `limit=3`. All 42 backend tests, lint, and TypeScript compilation pass.
 
+- **M2-P2-03 — Conversion Funnel Algorithm** (P2) — merged into `develop` in PR #32.
+  - Counts each session once per funnel step and requires steps to be reached in order.
+  - Calculates overall conversion and drop-off rates, returning `null` when a rate cannot be calculated.
+  - Added four automated tests and verified the expected 5 → 4 → 3 → 2 → 1 session counts and 20% overall conversion against synthetic PostgreSQL data. All 46 backend tests, build, and lint pass.
+
+## Merged Changes Pending Integration Verification
+
+- **M1-P2-05 — Real SDK Integration** (P2) — frontend changes merged into `develop` in PR #28.
+  - Connected the store tracking wrapper to the real SDK and verified that checkout still works when tracking is unavailable.
+  - In a local test with the real SDK and PostgreSQL, 12 of 14 events were persisted. Two valid events at the start of a new session received `409 DUPLICATE_EVENT`.
 
 ## Next Tasks
 
