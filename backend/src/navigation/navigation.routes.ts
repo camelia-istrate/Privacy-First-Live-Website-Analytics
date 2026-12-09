@@ -1,17 +1,12 @@
 import { Router } from 'express'
 import { z } from 'zod'
+import {
+  analyticsQuerySchema,
+  resolveAnalyticsFilters,
+} from '../analytics/analytics.filters.js'
 import { getNavigationPaths } from './navigation.service.js'
 
-const WEEK_MS = 7 * 24 * 60 * 60 * 1000
-const querySchema = z.strictObject({
-  websiteId: z
-    .string()
-    .min(1)
-    .max(64)
-    .regex(/^[a-zA-Z0-9-]+$/)
-    .default('demo-store'),
-  from: z.iso.datetime({ offset: true }).optional(),
-  to: z.iso.datetime({ offset: true }).optional(),
+const querySchema = analyticsQuerySchema.extend({
   limit: z
     .string()
     .regex(/^\d+$/)
@@ -35,15 +30,9 @@ router.get('/paths', async (req, res) => {
     return
   }
 
-  const { websiteId, from, to, limit } = parsed.data
-  const end = to
-    ? Date.parse(to)
-    : from
-      ? Date.parse(from) + WEEK_MS
-      : Date.now()
-  const start = from ? Date.parse(from) : end - WEEK_MS
+  const filters = resolveAnalyticsFilters(parsed.data)
 
-  if (!(start < end)) {
+  if (!filters) {
     res.status(400).json({
       success: false,
       error: {
@@ -54,12 +43,11 @@ router.get('/paths', async (req, res) => {
     return
   }
 
-  const paths = await getNavigationPaths({
-    websiteId,
-    from: new Date(start),
-    to: new Date(end),
+  const paths = await getNavigationPaths(filters)
+  res.json({
+    success: true,
+    data: { paths: paths.slice(0, parsed.data.limit) },
   })
-  res.json({ success: true, data: { paths: paths.slice(0, limit) } })
 })
 
 export default router

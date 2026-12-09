@@ -23,6 +23,108 @@ const openApiSpec = {
     },
   ],
   paths: {
+    '/api/analytics/funnel': {
+      get: {
+        tags: ['Analytics'],
+        summary: 'Get the default conversion funnel',
+        description:
+          'Includes sessions started in [from, to) and their funnel events before to. Dates default to the last seven days. If only one date is supplied, the other is set seven days away.',
+        operationId: 'getConversionFunnel',
+        parameters: [
+          {
+            name: 'websiteId',
+            in: 'query',
+            schema: {
+              type: 'string',
+              default: 'demo-store',
+              maxLength: 64,
+              pattern: '^[a-zA-Z0-9-]+$',
+            },
+          },
+          {
+            name: 'from',
+            in: 'query',
+            schema: { type: 'string', format: 'date-time' },
+          },
+          {
+            name: 'to',
+            in: 'query',
+            schema: { type: 'string', format: 'date-time' },
+          },
+        ],
+        responses: {
+          '200': {
+            description:
+              'Ordered funnel steps, drop-off percentages and overall conversion percentage',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  required: ['success', 'data'],
+                  properties: {
+                    success: { type: 'boolean', enum: [true] },
+                    data: {
+                      type: 'object',
+                      required: ['steps', 'conversionRate'],
+                      properties: {
+                        steps: {
+                          type: 'array',
+                          items: {
+                            type: 'object',
+                            required: ['eventType', 'sessions', 'dropOffRate'],
+                            properties: {
+                              eventType: {
+                                type: 'string',
+                                enum: [
+                                  'page_view',
+                                  'product_view',
+                                  'add_to_cart',
+                                  'checkout_started',
+                                  'purchase',
+                                ],
+                              },
+                              sessions: { type: 'integer', minimum: 0 },
+                              dropOffRate: {
+                                type: 'number',
+                                nullable: true,
+                                description:
+                                  'Percentage lost from the preceding step, or null when unavailable',
+                              },
+                            },
+                          },
+                        },
+                        conversionRate: {
+                          type: 'number',
+                          nullable: true,
+                          description:
+                            'Percentage of entering sessions that completed the funnel, or null when no sessions entered',
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          '400': {
+            description: 'Invalid funnel filters',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/ErrorResponse' },
+              },
+            },
+          },
+          '500': {
+            description: 'Internal server error',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/ErrorResponse' },
+              },
+            },
+          },
+        },
+      },
+    },
     '/api/analytics/paths': {
       get: {
         tags: ['Analytics'],
