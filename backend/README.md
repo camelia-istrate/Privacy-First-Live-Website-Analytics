@@ -11,6 +11,7 @@ Backendul folosește Node.js, Express, TypeScript, Prisma și PostgreSQL.
 | POST | `http://localhost:3000/api/events` | Validează și salvează un eveniment de tracking |
 | GET | `http://localhost:3000/api/analytics/paths` | Returnează cele mai frecvente trasee de navigare |
 | GET | `http://localhost:3000/api/analytics/funnel` | Returnează etapele funnel-ului și ratele de conversie și abandon |
+| GET | `http://localhost:3000/api/analytics/overview` | Returnează statisticile generale de trafic pentru perioada selectată |
 
 
 Specificația OpenAPI este în `backend/src/docs/openapi.ts`. Scriptul `/tracker.js` este servit separat de backend.
@@ -57,9 +58,38 @@ Evenimentele sunt trimise către `POST /api/events`. Un răspuns HTTP `201` indi
 
 - Node.js 24.15 sau o versiune mai nouă din seria 24.x LTS, pentru dezvoltare locală
 - npm
-- Podman Desktop, cu o mașină Podman pornită și un furnizor Compose configurat conform [README-ului principal](../README.md#12-getting-started)
+- Podman Desktop, cu o mașină Podman pornită și provider Compose configurat conform [README-ului principal](../README.md#12-getting-started)
+- Alternativ, `docker-compose` disponibil în PowerShell, dacă `podman compose` nu poate porni providerul pe calculatorul tău
 
 În PowerShell, folosește `npm.cmd` în loc de `npm`, dacă PowerShell blochează scriptul `npm.ps1`.
+
+### Compose pe Windows
+
+În setup-ul Windows testat pentru acest proiect, `podman compose` a eșuat cu `Access is denied` când a încercat să pornească providerul `docker-compose.exe` din `WindowsApps`. Comanda directă `docker-compose` a funcționat și a pornit containerele vizibile cu `podman ps`. Comanda `docker` nu era instalată; containerele au rulat în mașina Podman. Pe alte calculatoare, `podman compose` poate funcționa normal.
+
+Folosește una dintre variantele de mai jos pentru comenzile Compose și păstrează aceeași variantă când pornești, verifici sau oprești serviciile.
+
+Cu Podman Compose, din rădăcina repository-ului:
+
+```powershell
+podman machine start
+podman compose config
+podman compose up --build -d
+podman compose ps
+```
+
+Dacă `podman compose` eșuează la pornirea providerului, folosește direct `docker-compose`, tot din rădăcina repository-ului:
+
+```powershell
+podman machine start
+docker-compose config
+docker-compose up --build -d
+docker-compose ps
+```
+
+Dacă mașina Podman este deja pornită, `podman machine start` poate afișa `already running`; continuă cu comanda `config` pentru varianta aleasă. Pentru logurile backendului, folosește `podman compose logs backend` sau `docker-compose logs backend`, potrivit variantei folosite la pornire.
+
+Pentru a opri serviciile, folosește `podman compose down` sau `docker-compose down`, potrivit variantei folosite la pornire.
 
 ## Pornire locală pentru dezvoltare
 
@@ -71,10 +101,22 @@ Din rădăcina repository-ului:
 podman compose up -d postgres
 ```
 
+Alternativ, dacă folosești providerul direct:
+
+```powershell
+docker-compose up -d postgres
+```
+
 Verifică dacă containerul rulează:
 
 ```powershell
 podman compose ps
+```
+
+Sau, dacă ai pornit cu `docker-compose`:
+
+```powershell
+docker-compose ps
 ```
 
 ### 2. Configurează backendul
@@ -115,6 +157,12 @@ Oprirea bazei de date, din rădăcina repository-ului:
 
 ```powershell
 podman compose down
+```
+
+Sau, dacă ai pornit cu `docker-compose`:
+
+```powershell
+docker-compose down
 ```
 
 ## Date sintetice comune (M0-C-04)
@@ -158,7 +206,7 @@ npm.cmd run format
 
 ## Construirea și pornirea imaginii backendului cu Podman
 
-Aceste comenzi pornesc backendul într-un container și îl conectează la PostgreSQL-ul pornit cu `podman compose`.
+Aceste comenzi pornesc backendul într-un container și îl conectează la PostgreSQL-ul pornit cu Podman Compose sau `docker-compose`.
 Aplică migrațiile și seed-ul din pașii de mai sus dacă pornești cu o bază nouă.
 
 ### 1. Pornește PostgreSQL
@@ -167,6 +215,12 @@ Din rădăcina repository-ului:
 
 ```powershell
 podman compose up -d postgres
+```
+
+Alternativ, dacă folosești providerul direct:
+
+```powershell
+docker-compose up -d postgres
 ```
 
 ### 2. Construiește imaginea

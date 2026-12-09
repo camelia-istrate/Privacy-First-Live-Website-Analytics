@@ -84,7 +84,7 @@ M2 — Traffic & Behavior Analytics
   - Added the endpoint to the backend README.
   - Added 9 tests for the event service and route. The full backend suite passes: 24 tests across 5 files.
   - Lint, formatting check, and backend build pass.
-  
+
 - **M1-P1-04 — Tracking SDK Foundation** — implemented on `feature/tracking-sdk`.
   - Added a vanilla JavaScript tracker with script-based configuration.
   - Generates event and session UUIDs through the Web Crypto API.
@@ -154,6 +154,12 @@ M2 — Traffic & Behavior Analytics
   - Sent two simultaneous events with different event IDs and the same new session ID; both returned HTTP 201 and PostgreSQL confirmed two events under one session. Retrying an event ID returned HTTP 409.
   - An invalid event payload returned HTTP 400 (`VALIDATION_ERROR`); PostgreSQL contained no event or session for its IDs.
   - Marked Milestone 1 complete; work moves to Milestone 2.
+
+- **M2-P1-01 — Traffic Overview API** (P1) — implemented locally on `feature/traffic-overview-api`.
+  - Added `GET /api/analytics/overview` with website and date filters; returns page view and session counts for the selected interval.
+  - Documented the endpoint in Swagger and the backend README.
+  - Added two service tests for the counts and empty results. All 55 backend tests pass; lint, build, and Prettier checks for the task files pass.
+  - Verified the endpoint through Podman Compose.
 
 ## Merged Changes Pending Integration Verification
 

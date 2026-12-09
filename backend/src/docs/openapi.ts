@@ -219,6 +219,77 @@ const openApiSpec = {
         },
       },
     },
+    '/api/analytics/overview': {
+      get: {
+        tags: ['Analytics'],
+        summary: 'Get traffic overview statistics',
+        description:
+          'Counts page view events produced in [from, to) and sessions started in [from, to). Dates default to the last seven days. If only one date is supplied, the other is set seven days away.',
+        operationId: 'getTrafficOverview',
+        parameters: [
+          {
+            name: 'websiteId',
+            in: 'query',
+            schema: {
+              type: 'string',
+              default: 'demo-store',
+              maxLength: 64,
+              pattern: '^[a-zA-Z0-9-]+$',
+            },
+          },
+          {
+            name: 'from',
+            in: 'query',
+            schema: { type: 'string', format: 'date-time' },
+          },
+          {
+            name: 'to',
+            in: 'query',
+            schema: { type: 'string', format: 'date-time' },
+          },
+        ],
+        responses: {
+          '200': {
+            description: 'Page view and session counts for the selected period',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  required: ['success', 'data'],
+                  properties: {
+                    success: { type: 'boolean', enum: [true] },
+                    data: {
+                      type: 'object',
+                      required: ['pageViews', 'sessions'],
+                      properties: {
+                        pageViews: { type: 'integer', minimum: 0 },
+                        sessions: { type: 'integer', minimum: 0 },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          '400': {
+            description: 'Invalid traffic filters',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/ErrorResponse' },
+              },
+            },
+          },
+          '500': {
+            description: 'Internal server error',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/ErrorResponse' },
+              },
+            },
+          },
+        },
+      },
+    },
     '/api/health': {
       get: {
         tags: ['Health'],
