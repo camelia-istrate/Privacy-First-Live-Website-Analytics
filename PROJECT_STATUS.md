@@ -92,6 +92,13 @@ M1 — Event Collection & Demo Website
   - Sends events to `POST /api/events` and handles tracking errors without interrupting the host website.
   - Added the proposed SDK script tag to the demo website; serving the script and end-to-end integration will be completed in M1-P1-07.
 
+- **M1-P1-05 — Automatic Page View Tracking** — implemented locally on `feature/page-view-tracking`.
+  - Added automatic `page_view` tracking for the initial page load and SPA route changes.
+  - Normalizes paths and prevents duplicate page views for the same route.
+  - Verified in the browser that the initial page and route changes generate the expected events.
+  - Back/forward navigation and backend persistence have not been verified yet.
+  - Verified in the browser that the initial page, SPA route changes, and back/forward navigation generate the expected events.
+
 - **M1-P2-01 — Product Catalog** (P2) — implemented in PR #21.
   - Defined the `Product` type and reused the three static products in the catalog and detail pages.
   - Added a responsive catalog at `/products` and individual product pages at `/products/:id`, with a return link for unknown product IDs.
