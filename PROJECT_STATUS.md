@@ -146,10 +146,13 @@ M2 — Traffic & Behavior Analytics
 
 - **M1-P2-05 — Real SDK Integration** (P2) — frontend changes merged into `develop` in PR #28 and verified through Compose.
   - Confirmed that checkout persists exactly one additional `purchase` event in PostgreSQL.
+  
 - **M1-C-01 — Event Collection Integration** (P1 and P2) — completed and verified through Compose.
   - Built and started the full Compose stack; PostgreSQL reported healthy.
-  - Sent two simultaneous events with different event IDs and the same new session ID; both returned HTTP 201. Retrying one of those event IDs returned HTTP 409 as expected.
-  - Confirmed `page_view`, `product_view`, and `add_to_cart` collection, and verified the purchase count increased by exactly one after one completed checkout.
+  - Verified Home → Products → Product Details navigation, `page_view`, `product_view`, `add_to_cart`, and `remove_from_cart` persistence under the same session. Abandoning checkout recorded `checkout_started` without a `purchase`.
+  - Completed checkout and confirmed the PostgreSQL `purchase` count increased by exactly one.
+  - Sent two simultaneous events with different event IDs and the same new session ID; both returned HTTP 201 and PostgreSQL confirmed two events under one session. Retrying an event ID returned HTTP 409.
+  - An invalid event payload returned HTTP 400 (`VALIDATION_ERROR`); PostgreSQL contained no event or session for its IDs.
   - Marked Milestone 1 complete; work moves to Milestone 2.
 
 ## Merged Changes Pending Integration Verification
