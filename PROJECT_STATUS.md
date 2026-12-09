@@ -141,6 +141,11 @@ M1 — Event Collection & Demo Website
   - Verified that abandoning checkout emits no purchase event, repeated submission emits only one purchase, and checkout works when the SDK is missing or throws.
   - All nine tests pass in JSDOM with a simulated SDK. The demo website build and lint checks pass.
 
+- **M2-P2-01 — Navigation Paths Algorithm** (P2) — merged into `develop` in PR #30.
+  - Reconstructs navigation paths from ordered page views for sessions that started in the selected interval.
+  - Groups identical paths and returns the session count and last observed page for each path.
+  - Added three automated tests and verified the five expected paths and the exclusive upper time bound against synthetic data in PostgreSQL. All 30 backend tests, lint, and TypeScript compilation pass.
+
 ## Merged Changes Pending Integration Verification
 
 - **M1-P2-05 — Real SDK Integration** (P2) — frontend changes merged into `develop` in PR #28.
