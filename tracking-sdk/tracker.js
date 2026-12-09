@@ -3,9 +3,10 @@
 
   const SESSION_TIMEOUT_MS = 30 * 60 * 1000
   const SESSION_STORAGE_KEY = 'privacyAnalytics.session'
-  //const FALLBACK_SESSION_ID = generateUuid()
 
   let memorySession = null
+  let configuration
+  let lastTrackedPagePath = null
 
   function generateUuid() {
     if (!window.crypto || typeof window.crypto.randomUUID !== 'function') {
@@ -88,9 +89,19 @@
     }
   }
 
+  function normalizePath(pathname) {
+    const path = pathname || '/'
+
+    if (path === '/') {
+      return '/'
+    }
+
+    return path.replace(/\/+$/, '') || '/'
+  }
+
   function getPath() {
     // The collector rejects query strings and fragments.
-    return window.location.pathname || '/'
+    return normalizePath(window.location.pathname)
   }
 
   function track(eventType) {
@@ -125,11 +136,44 @@
     }
   }
 
-  let configuration
+  function trackPageView() {
+    const path = getPath()
+
+    // Avoid duplicate events for the same normalized route.
+    if (path === lastTrackedPagePath) {
+      return
+    }
+
+    lastTrackedPagePath = path
+    track('page_view')
+  }
+
+  function watchHistoryMethod(methodName) {
+    const originalMethod = window.history[methodName]
+
+    window.history[methodName] = function (...args) {
+      const result = originalMethod.apply(this, args)
+      trackPageView()
+      return result
+    }
+  }
+
+  function startPageViewTracking() {
+    // Track the initial page load.
+    trackPageView()
+
+    // pushState and replaceState do not trigger popstate.
+    watchHistoryMethod('pushState')
+    watchHistoryMethod('replaceState')
+
+    // Track browser back and forward navigation.
+    window.addEventListener('popstate', trackPageView)
+  }
 
   try {
     configuration = getConfiguration()
     window.analytics = { track }
+    startPageViewTracking()
   } catch {
     // Leave the host website running if the tracker is misconfigured.
   }
