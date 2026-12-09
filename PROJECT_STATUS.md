@@ -121,5 +121,10 @@ M1 — Event Collection & Demo Website
   - Finalizing the order saves the summary and clears the cart in one state update, preventing duplicate submissions. Checkout collects no personal or payment details.
   - Verified checkout, repeated submission, back navigation, and direct route access in JSDOM. The demo website build and lint checks pass.
 
+- **M1-P2-04 — Mock Tracking Integration** (P2) — merged into `develop` in PR #26.
+  - Added a typed tracking wrapper that logs the five store event types locally without sending network requests.
+  - Connected product views, cart additions and removals, checkout starts, and successful simulated purchases.
+  - Verified event order, abandoned checkout, and duplicate submission handling in JSDOM with React StrictMode. The demo website build and lint checks pass.
+
 ## Next Tasks
 
