@@ -67,3 +67,31 @@ export async function getPageViewsOverTime(
     pageViews,
   }))
 }
+
+export type TopPage = {
+  path: string
+  pageViews: number
+}
+
+export async function getTopPages(
+  { websiteId, from, to }: TrafficFilters,
+  limit: number,
+  db: Pick<Prisma.TransactionClient, 'event'> = prisma,
+): Promise<TopPage[]> {
+  const pages = await db.event.groupBy({
+    by: ['path'],
+    where: {
+      eventType: 'page_view',
+      timestamp: { gte: from, lt: to },
+      session: { websiteId },
+    },
+    _count: { _all: true },
+    orderBy: [{ _count: { path: 'desc' } }, { path: 'asc' }],
+    take: limit,
+  })
+
+  return pages.map(({ path, _count }) => ({
+    path,
+    pageViews: _count._all,
+  }))
+}

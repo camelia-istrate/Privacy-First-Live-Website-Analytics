@@ -1,26 +1,31 @@
 import request from 'supertest'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import app from '../src/app.js'
-import { getPageViewsOverTime } from '../src/traffic/traffic.service.js'
+import {
+  getPageViewsOverTime,
+  getTopPages,
+} from '../src/traffic/traffic.service.js'
 
 vi.mock('../src/traffic/traffic.service.js', () => ({
   getPageViewsOverTime: vi.fn(),
+  getTopPages: vi.fn(),
   getTrafficOverview: vi.fn(),
 }))
 
 const service = vi.mocked(getPageViewsOverTime)
+const topPagesService = vi.mocked(getTopPages)
 const route = '/api/analytics/pageviews'
+const topPagesRoute = '/api/analytics/pages'
 
 afterEach(() => {
   vi.restoreAllMocks()
   service.mockReset()
+  topPagesService.mockReset()
 })
 
 describe('GET /api/analytics/pageviews', () => {
   it('uses the default site and seven-day window', async () => {
-    vi.spyOn(Date, 'now').mockReturnValue(
-      Date.parse('2026-12-09T12:00:00Z'),
-    )
+    vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-09T12:00:00Z'))
     const data = [
       { date: '2026-12-08', pageViews: 5 },
       { date: '2026-12-09', pageViews: 0 },
@@ -72,5 +77,69 @@ describe('GET /api/analytics/pageviews', () => {
       error: { code: 'VALIDATION_ERROR' },
     })
     expect(service).not.toHaveBeenCalled()
+  })
+})
+
+describe('GET /api/analytics/pages', () => {
+  it('uses the default site, seven-day window, and limit', async () => {
+    vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-09T12:00:00Z'))
+    const pages = [{ path: '/products', pageViews: 5 }]
+    topPagesService.mockResolvedValue(pages)
+
+    const response = await request(app).get(topPagesRoute)
+
+    expect(response.status).toBe(200)
+    expect(response.body).toEqual({ success: true, data: { pages } })
+    expect(topPagesService).toHaveBeenCalledWith(
+      {
+        websiteId: 'demo-store',
+        from: new Date('2026-12-02T12:00:00Z'),
+        to: new Date('2026-12-09T12:00:00Z'),
+      },
+      10,
+    )
+  })
+
+  it('uses explicit filters and limit and returns the top pages', async () => {
+    const pages = [{ path: '/products', pageViews: 12 }]
+    topPagesService.mockResolvedValue(pages)
+
+    const response = await request(app).get(topPagesRoute).query({
+      websiteId: 'another-store',
+      from: '2026-12-01T10:00:00+02:00',
+      to: '2026-12-02T08:00:00Z',
+      limit: '3',
+    })
+
+    expect(response.status).toBe(200)
+    expect(response.body).toEqual({ success: true, data: { pages } })
+    expect(topPagesService).toHaveBeenCalledWith(
+      {
+        websiteId: 'another-store',
+        from: new Date('2026-12-01T08:00:00Z'),
+        to: new Date('2026-12-02T08:00:00Z'),
+      },
+      3,
+    )
+  })
+
+  it.each([
+    'websiteId=invalid%20site',
+    'from=2026-12-01',
+    'from=2026-12-02T00:00:00Z&to=2026-12-01T00:00:00Z',
+    'from=2026-12-01T00:00:00Z&to=2026-12-01T00:00:00Z',
+    'limit=0',
+    'limit=101',
+    'limit=abc',
+    'limit=1.5',
+  ])('rejects invalid filters (%s)', async (query) => {
+    const response = await request(app).get(`${topPagesRoute}?${query}`)
+
+    expect(response.status).toBe(400)
+    expect(response.body).toMatchObject({
+      success: false,
+      error: { code: 'VALIDATION_ERROR' },
+    })
+    expect(topPagesService).not.toHaveBeenCalled()
   })
 })

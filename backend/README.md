@@ -13,6 +13,7 @@ Backendul folosește Node.js, Express, TypeScript, Prisma și PostgreSQL.
 | GET    | `http://localhost:3000/api/analytics/funnel`    | Returnează etapele funnel-ului și ratele de conversie și abandon     |
 | GET    | `http://localhost:3000/api/analytics/overview`  | Returnează statisticile generale de trafic pentru perioada selectată |
 | GET    | `http://localhost:3000/api/analytics/pageviews` | Returnează numărul zilnic de page views pentru perioada selectată    |
+| GET    | `http://localhost:3000/api/analytics/pages`     | Returnează paginile ordonate după numărul de page views              |
 
 Specificația OpenAPI este în `backend/src/docs/openapi.ts`. Scriptul `/tracker.js` este servit separat de backend.
 
@@ -21,6 +22,14 @@ Endpointul page views folosește filtrele `websiteId`, `from` și `to`, la fel c
 ```powershell
 Invoke-RestMethod 'http://localhost:3000/api/analytics/pageviews?websiteId=demo-store&from=2026-12-08T10:00:00Z&to=2026-12-11T00:00:00Z' | ConvertTo-Json -Depth 6
 ```
+
+Endpointul Top Pages grupează evenimentele `page_view` după rută și le returnează în ordinea numărului de accesări, descrescător. Folosește intervalul `[from, to)` și acceptă filtrele `websiteId`, `from`, `to` și `limit`.
+
+```powershell
+Invoke-RestMethod 'http://localhost:3000/api/analytics/pages?websiteId=demo-store&from=2026-12-08T10:00:00Z&to=2026-12-08T11:01:00Z&limit=5' | ConvertTo-Json -Depth 6
+```
+
+Implicit, endpointul folosește `demo-store`, ultimele șapte zile și limita de 10 pagini. `limit` acceptă valori întregi între 1 și 100.
 
 Exemplu de interogare pentru datele sintetice:
 

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
   getPageViewsOverTime,
+  getTopPages,
   getTrafficOverview,
 } from '../src/traffic/traffic.service.js'
 
@@ -53,11 +54,13 @@ describe('getTrafficOverview', () => {
   })
 
   it('groups page views by UTC date and fills missing dates with zero', async () => {
-    const findMany = vi.fn().mockResolvedValue([
-      { timestamp: new Date('2026-12-10T09:00:00Z') },
-      { timestamp: new Date('2026-12-08T10:00:00Z') },
-      { timestamp: new Date('2026-12-08T11:00:00Z') },
-    ])
+    const findMany = vi
+      .fn()
+      .mockResolvedValue([
+        { timestamp: new Date('2026-12-10T09:00:00Z') },
+        { timestamp: new Date('2026-12-08T10:00:00Z') },
+        { timestamp: new Date('2026-12-08T11:00:00Z') },
+      ])
 
     const result = await getPageViewsOverTime(
       {
@@ -104,5 +107,42 @@ describe('getTrafficOverview', () => {
       { date: '2026-12-09', pageViews: 0 },
       { date: '2026-12-10', pageViews: 0 },
     ])
+  })
+
+  it('groups page views by path, orders by popularity, and applies the limit', async () => {
+    const groupBy = vi.fn().mockResolvedValue([
+      { path: '/products', _count: { _all: 12 } },
+      { path: '/', _count: { _all: 8 } },
+    ])
+
+    const result = await getTopPages(filters, 2, {
+      event: { groupBy },
+    } as never)
+
+    expect(result).toEqual([
+      { path: '/products', pageViews: 12 },
+      { path: '/', pageViews: 8 },
+    ])
+    expect(groupBy).toHaveBeenCalledWith({
+      by: ['path'],
+      where: {
+        eventType: 'page_view',
+        timestamp: { gte: filters.from, lt: filters.to },
+        session: { websiteId: filters.websiteId },
+      },
+      _count: { _all: true },
+      orderBy: [{ _count: { path: 'desc' } }, { path: 'asc' }],
+      take: 2,
+    })
+  })
+
+  it('returns an empty list when there are no page views', async () => {
+    const groupBy = vi.fn().mockResolvedValue([])
+
+    const result = await getTopPages(filters, 10, {
+      event: { groupBy },
+    } as never)
+
+    expect(result).toEqual([])
   })
 })

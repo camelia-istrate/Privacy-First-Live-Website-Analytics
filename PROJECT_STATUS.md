@@ -167,6 +167,12 @@ M2 — Traffic & Behavior Analytics
   - Documentat endpointul în OpenAPI și în backend README.
   - Adăugate teste pentru agregare, intervale fără evenimente, filtre și răspunsurile rutei. Toate verificările backendului trec.
 
+- **M2-P1-03 — Top Pages API** (P1) — implemented locally on `feature/top-pages-analytics`.
+  - Added `GET /api/analytics/pages` with `websiteId`, `from`, `to`, and `limit` filters (`10` by default; accepts values from `1` to `100`).
+  - Groups `page_view` events by path and sorts them by page view count in descending order.
+  - Documented the endpoint in OpenAPI and the backend README.
+  - Added service and route tests. All 76 backend tests pass; lint and build pass.
+  
 ## Merged Changes Pending Integration Verification
 
 - **M2-P2-01 — Navigation Paths Algorithm** (P2) — merged into `develop` in PR #30.

@@ -298,6 +298,88 @@ const openApiSpec = {
         },
       },
     },
+    '/api/analytics/pages': {
+      get: {
+        tags: ['Analytics'],
+        summary: 'List the most viewed pages',
+        description:
+          'Groups page_view events by path within [from, to), ordered by page view count. Dates default to the last seven days. If only one date is supplied, the other is set seven days away.',
+        operationId: 'getTopPages',
+        parameters: [
+          {
+            name: 'websiteId',
+            in: 'query',
+            schema: {
+              type: 'string',
+              default: 'demo-store',
+              maxLength: 64,
+              pattern: '^[a-zA-Z0-9-]+$',
+            },
+          },
+          {
+            name: 'from',
+            in: 'query',
+            schema: { type: 'string', format: 'date-time' },
+          },
+          {
+            name: 'to',
+            in: 'query',
+            schema: { type: 'string', format: 'date-time' },
+          },
+          {
+            name: 'limit',
+            in: 'query',
+            schema: {
+              type: 'integer',
+              minimum: 1,
+              maximum: 100,
+              default: 10,
+            },
+          },
+        ],
+        responses: {
+          '200': {
+            description: 'Pages ordered by page view count, descending',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  required: ['success', 'data'],
+                  properties: {
+                    success: { type: 'boolean', enum: [true] },
+                    data: {
+                      type: 'object',
+                      required: ['pages'],
+                      properties: {
+                        pages: {
+                          type: 'array',
+                          items: {
+                            type: 'object',
+                            required: ['path', 'pageViews'],
+                            properties: {
+                              path: { type: 'string' },
+                              pageViews: { type: 'integer', minimum: 0 },
+                            },
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          '400': {
+            description: 'Invalid traffic filters',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/ErrorResponse' },
+              },
+            },
+          },
+        },
+      },
+    },
     '/api/analytics/overview': {
       get: {
         tags: ['Analytics'],
