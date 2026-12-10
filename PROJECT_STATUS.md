@@ -224,6 +224,11 @@ M2 — Traffic & Behavior Analytics
   - Reused the shared period filter and added loading, empty, and retryable error states.
   - All 13 dashboard tests, lint, and build passed. The API returned the five expected synthetic paths from PostgreSQL. Visual browser verification is pending.
 
+- **M2-P2-06 — Conversion Funnels UI** (P2) — merged into `develop` in PR #46.
+  - Connected the dashboard to `GET /api/analytics/funnel` and added a bar chart with session counts, per-stage drop-off rates, and overall conversion.
+  - Reused the shared period filter and added loading, empty, and retryable error states.
+  - All 15 dashboard tests, lint, and build passed. The API returned the expected 5 → 4 → 3 → 2 → 1 session counts and 20% conversion on synthetic PostgreSQL data. Visual browser verification is pending.
+
 ## Milestone 3
 - **M3-P1-01 — Privacy Validation Review** (P1) — implemented locally on `feature/privacy-hardening`.
   - Strengthened path validation to reject email addresses and phone numbers, including percent-encoded values; malformed encoding is also rejected.
@@ -248,5 +253,5 @@ M2 — Traffic & Behavior Analytics
 
 ## Next Tasks
 
-- **M2-P2-06 — Conversion Funnels UI** (P2).
+- **M2-P2-07 — Behavior Analytics Testing** (P2).
 
