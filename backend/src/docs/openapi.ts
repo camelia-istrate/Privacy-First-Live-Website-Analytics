@@ -589,7 +589,7 @@ const openApiSpec = {
         tags: ['Events'],
         summary: 'Collect an analytics event',
         description:
-          'Accepts only the documented event fields. The JSON request body is limited to 8 KB; oversized payloads are rejected without returning their contents.',
+          'Accepts only the documented event fields. The JSON request body is limited to 8 KB; oversized payloads are rejected without returning their contents. Requests are limited to 120 per minute per client IP. CORS allows the local dashboard and demo website origins. CORS and websiteId validation do not authenticate event submissions.',
         operationId: 'collectEvent',
         requestBody: {
           required: true,
@@ -613,7 +613,7 @@ const openApiSpec = {
             },
           },
           '400': {
-            description: 'Invalid event payload',
+            description: 'Invalid event payload or malformed JSON body',
             content: {
               'application/json': {
                 schema: { $ref: '#/components/schemas/ErrorResponse' },
@@ -638,6 +638,24 @@ const openApiSpec = {
           },
           '413': {
             description: 'Request body exceeds the 8 KB limit',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/ErrorResponse' },
+              },
+            },
+          },
+          '429': {
+            description: 'The client IP exceeded the event submission limit',
+            headers: {
+              'RateLimit': {
+                description: 'Standard rate limit information',
+                schema: { type: 'string' },
+              },
+              'RateLimit-Policy': {
+                description: 'The active rate limit policy',
+                schema: { type: 'string' },
+              },
+            },
             content: {
               'application/json': {
                 schema: { $ref: '#/components/schemas/ErrorResponse' },

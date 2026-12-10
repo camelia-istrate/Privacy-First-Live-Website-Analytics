@@ -94,6 +94,21 @@ describe('POST /api/events', () => {
     expect(mocks.collectEvent).not.toHaveBeenCalled()
   })
 
+  it('returns a standard error for malformed JSON without echoing the body', async () => {
+    const response = await request(app)
+      .post('/api/events')
+      .set('Content-Type', 'application/json')
+      .send('{ invalid json')
+
+    expect(response.status).toBe(400)
+    expect(response.body).toEqual({
+      success: false,
+      error: { code: 'INVALID_JSON', message: 'Invalid JSON request body' },
+    })
+    expect(response.text).not.toContain('invalid json')
+    expect(mocks.collectEvent).not.toHaveBeenCalled()
+  })
+
   it('returns 404 when the website does not exist', async () => {
     mocks.collectEvent.mockRejectedValue(new mocks.UnknownWebsiteError())
 

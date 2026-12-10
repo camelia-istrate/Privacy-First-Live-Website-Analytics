@@ -7,14 +7,20 @@ import navigationRoutes from './navigation/navigation.routes.js'
 import funnelRoutes from './funnels/funnel.routes.js'
 import path from 'node:path'
 import trafficRoutes from './traffic/traffic.routes.js'
+import { collectorRateLimiter } from './security/collector-rate-limit.js'
 
 const app = express()
 
 app.use(
   cors({
     origin: ['http://localhost:5173', 'http://localhost:5174'],
+    methods: ['GET', 'POST'],
+    allowedHeaders: ['Content-Type'],
   }),
 )
+// Apply request limiting before parsing the body so excessive traffic does not
+// consume JSON parsing work. CORS preflights do not count as collector events.
+app.use('/api/events', collectorRateLimiter)
 // Event payload fields have strict schema limits; keep the HTTP body limit
 // similarly small to avoid buffering oversized requests.
 app.use(express.json({ limit: '8kb' }))
@@ -59,6 +65,19 @@ const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
     res.status(413).json({
       success: false,
       error: { code: 'PAYLOAD_TOO_LARGE', message: 'Request payload too large' },
+    })
+    return
+  }
+
+  if (
+    typeof error === 'object' &&
+    error !== null &&
+    'type' in error &&
+    error.type === 'entity.parse.failed'
+  ) {
+    res.status(400).json({
+      success: false,
+      error: { code: 'INVALID_JSON', message: 'Invalid JSON request body' },
     })
     return
   }
