@@ -8,6 +8,11 @@ import funnelRoutes from './funnels/funnel.routes.js'
 import path from 'node:path'
 import trafficRoutes from './traffic/traffic.routes.js'
 import { collectorRateLimiter } from './security/collector-rate-limit.js'
+import privacyRoutes from './privacy/privacy.routes.js'
+import {
+  MAX_EVENT_PAYLOAD_BYTES,
+  trackCollectorAudit,
+} from './privacy/privacy.audit.js'
 
 const app = express()
 
@@ -20,10 +25,11 @@ app.use(
 )
 // Apply request limiting before parsing the body so excessive traffic does not
 // consume JSON parsing work. CORS preflights do not count as collector events.
+app.use('/api/events', trackCollectorAudit)
 app.use('/api/events', collectorRateLimiter)
 // Event payload fields have strict schema limits; keep the HTTP body limit
 // similarly small to avoid buffering oversized requests.
-app.use(express.json({ limit: '8kb' }))
+app.use(express.json({ limit: MAX_EVENT_PAYLOAD_BYTES }))
 
 app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(openApiSpec))
 
@@ -47,6 +53,7 @@ app.use('/api/events', eventRoutes)
 app.use('/api/analytics', navigationRoutes)
 app.use('/api/analytics', funnelRoutes)
 app.use('/api/analytics', trafficRoutes)
+app.use('/api/privacy', privacyRoutes)
 
 app.use((_req, res) => {
   res.status(404).json({

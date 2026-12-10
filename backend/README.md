@@ -15,8 +15,16 @@ Backendul folosește Node.js, Express, TypeScript, Prisma și PostgreSQL.
 | GET    | `http://localhost:3000/api/analytics/pageviews` | Returnează numărul zilnic de page views pentru perioada selectată    |
 | GET    | `http://localhost:3000/api/analytics/pages`     | Returnează paginile ordonate după numărul de page views              |
 | GET    | `http://localhost:3000/api/analytics/referrers` | Returnează distribuția sesiunilor după sursa de trafic |
+| GET    | `http://localhost:3000/api/privacy/status`      | Returnează configurația și regulile active de privacy |
+| GET    | `http://localhost:3000/api/privacy/audit`       | Returnează contoarele agregate ale collector-ului |
 
 Specificația OpenAPI este în `backend/src/docs/openapi.ts`. Scriptul `/tracker.js` este servit separat de backend.
+
+## Privacy status și audit
+
+`GET /api/privacy/status` returnează perioada efectivă de retenție și regulile active ale collector-ului: tipurile de evenimente permise, limita body-ului JSON și regulile de filtrare pentru path și referrer. Valoarea retenției provine din `DATA_RETENTION_DAYS` sau folosește valoarea implicită de 90 de zile.
+
+`GET /api/privacy/audit` returnează contoarele agregate ale request-urilor `POST /api/events`: `acceptedEvents` numără răspunsurile HTTP `201`, iar `rejectedEvents` numără răspunsurile HTTP `4xx`. Erorile `5xx` nu intră în aceste contoare. Contoarele sunt păstrate doar în memoria procesului, se resetează la repornirea backend-ului și nu conțin payload-uri. Aceste endpointuri sunt disponibile local la `http://localhost:3000/api/privacy/status` și `http://localhost:3000/api/privacy/audit`.
 
 ## Retenția datelor
 
