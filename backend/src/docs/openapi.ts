@@ -30,6 +30,95 @@ const openApiSpec = {
     },
   ],
   paths: {
+    '/api/analytics/realtime': {
+      get: {
+        tags: ['Analytics'],
+        summary: 'Get activity observed in the last five minutes',
+        description:
+          'Uses the server receipt time and an exclusive upper time bound. Minute buckets use UTC and can include partial minutes.',
+        operationId: 'getRealtimeStatistics',
+        parameters: [
+          {
+            name: 'websiteId',
+            in: 'query',
+            schema: {
+              type: 'string',
+              default: 'demo-store',
+              maxLength: 64,
+              pattern: '^[a-zA-Z0-9-]+$',
+            },
+          },
+        ],
+        responses: {
+          '200': {
+            description:
+              'Activity counts and the ten most recent events at most',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  required: ['success', 'data'],
+                  properties: {
+                    success: { type: 'boolean', enum: [true] },
+                    data: {
+                      type: 'object',
+                      required: [
+                        'activeSessions',
+                        'totalEvents',
+                        'eventsPerMinute',
+                        'recentEvents',
+                      ],
+                      properties: {
+                        activeSessions: { type: 'integer', minimum: 0 },
+                        totalEvents: { type: 'integer', minimum: 0 },
+                        eventsPerMinute: {
+                          type: 'array',
+                          items: {
+                            type: 'object',
+                            required: ['minute', 'count'],
+                            properties: {
+                              minute: { type: 'string', format: 'date-time' },
+                              count: { type: 'integer', minimum: 0 },
+                            },
+                          },
+                        },
+                        recentEvents: {
+                          type: 'array',
+                          maxItems: 10,
+                          items: {
+                            type: 'object',
+                            required: ['eventType', 'path', 'receivedAt'],
+                            properties: {
+                              eventType: {
+                                type: 'string',
+                                enum: allowedEventTypes,
+                              },
+                              path: { type: 'string' },
+                              receivedAt: {
+                                type: 'string',
+                                format: 'date-time',
+                              },
+                            },
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          '400': {
+            description: 'Invalid website filter',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/ErrorResponse' },
+              },
+            },
+          },
+        },
+      },
+    },
     '/api/analytics/live': {
       get: {
         tags: ['Analytics'],

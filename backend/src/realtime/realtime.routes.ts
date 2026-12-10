@@ -2,6 +2,7 @@ import { Router } from 'express'
 import { z } from 'zod'
 import { analyticsWebsiteIdSchema } from '../analytics/analytics.filters.js'
 import { subscribeToAnalytics } from './realtime.service.js'
+import { getRealtimeStatistics } from './realtime-statistics.service.js'
 
 const HEARTBEAT_INTERVAL_MS = 15_000
 const querySchema = z.strictObject({ websiteId: analyticsWebsiteIdSchema })
@@ -51,5 +52,22 @@ router
     res.flushHeaders()
     send(': connected\n\n')
   })
+
+router.get('/realtime', async (req, res) => {
+  const query = querySchema.safeParse(req.query)
+  if (!query.success) {
+    res.status(400).json({
+      success: false,
+      error: {
+        code: 'VALIDATION_ERROR',
+        message: 'Invalid real-time analytics filters',
+      },
+    })
+    return
+  }
+
+  const data = await getRealtimeStatistics(query.data.websiteId)
+  res.json({ success: true, data })
+})
 
 export default router
