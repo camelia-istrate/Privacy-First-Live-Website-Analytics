@@ -84,7 +84,7 @@ Invoke-RestMethod 'http://localhost:3000/api/analytics/referrers?websiteId=demo-
 curl.exe -N "http://localhost:3000/api/analytics/live?websiteId=demo-store"
 ```
 
-Serverul trimite `: connected` imediat și `: heartbeat` la fiecare 15 secunde. Apasă Ctrl+C pentru a închide fluxul. Mesajele `analytics_updated` conțin doar `websiteId`. Testele SSE publică astfel de mesaje direct. Integrarea cu Event Collector urmează în M3-P2-02.
+Serverul trimite `: connected` imediat și `: heartbeat` la fiecare 15 secunde. Navighează în magazinul demonstrativ pentru a genera un eveniment. După salvarea acestuia, abonații site-ului primesc `analytics_updated`, cu un payload care conține doar `websiteId`. Cererile respinse nu generează notificări. Apasă Ctrl+C pentru a închide fluxul.
 
 ## Integrarea Tracking SDK
 

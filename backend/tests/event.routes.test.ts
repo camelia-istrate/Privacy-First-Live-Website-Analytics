@@ -1,5 +1,6 @@
 import request from 'supertest'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { subscribeToAnalytics } from '../src/realtime/realtime.service.js'
 
 const mocks = vi.hoisted(() => {
   class InvalidEventError extends Error {}
@@ -30,14 +31,27 @@ vi.mock('../src/sessions/session.service.js', () => ({
 import app from '../src/app.js'
 
 describe('POST /api/events', () => {
+  const subscriber = vi.fn()
+  const otherSubscriber = vi.fn()
+  let unsubscribe: () => void
+  let unsubscribeOther: () => void
+
   beforeEach(() => {
     vi.clearAllMocks()
+    unsubscribe = subscribeToAnalytics('demo-store', subscriber)
+    unsubscribeOther = subscribeToAnalytics('other-store', otherSubscriber)
+  })
+
+  afterEach(() => {
+    unsubscribe()
+    unsubscribeOther()
   })
 
   it('returns 201 when the event is collected', async () => {
     mocks.collectEvent.mockResolvedValue({
       id: '550e8400-e29b-41d4-a716-446655440000',
       receivedAt: new Date('2026-11-26T10:00:01Z'),
+      websiteId: 'demo-store',
     })
 
     const response = await request(app).post('/api/events').send({
@@ -58,6 +72,41 @@ describe('POST /api/events', () => {
         receivedAt: '2026-11-26T10:00:01.000Z',
       },
     })
+    expect(subscriber).toHaveBeenCalledExactlyOnceWith(
+      'event: analytics_updated\ndata: {"websiteId":"demo-store"}\n\n',
+    )
+    expect(otherSubscriber).not.toHaveBeenCalled()
+  })
+
+  it('still returns 201 if the SSE notifier throws', async () => {
+    mocks.collectEvent.mockResolvedValue({
+      id: '550e8400-e29b-41d4-a716-446655440000',
+      receivedAt: new Date('2026-11-26T10:00:01Z'),
+      websiteId: 'demo-store',
+    })
+    const failingSubscriber = vi.fn(() => {
+      throw new Error('Stream closed')
+    })
+    const unsubscribeFailing = subscribeToAnalytics(
+      'demo-store',
+      failingSubscriber,
+    )
+
+    try {
+      const response = await request(app).post('/api/events').send({})
+      expect(response.status).toBe(201)
+      expect(failingSubscriber).toHaveBeenCalledOnce()
+    } finally {
+      unsubscribeFailing()
+    }
+  })
+
+  it('does not notify when storage fails', async () => {
+    mocks.collectEvent.mockRejectedValue(new Error('Database unavailable'))
+    const response = await request(app).post('/api/events').send({})
+
+    expect(response.status).toBe(500)
+    expect(subscriber).not.toHaveBeenCalled()
   })
 
   it('returns 400 for an invalid payload', async () => {
@@ -66,6 +115,7 @@ describe('POST /api/events', () => {
     const response = await request(app).post('/api/events').send({})
 
     expect(response.status).toBe(400)
+    expect(subscriber).not.toHaveBeenCalled()
     expect(response.body).toEqual({
       success: false,
       error: {
@@ -125,6 +175,7 @@ describe('POST /api/events', () => {
 
     expect(response.status).toBe(409)
     expect(response.body.error.code).toBe('DUPLICATE_EVENT')
+    expect(subscriber).not.toHaveBeenCalled()
   })
 
   it('returns 409 when the session belongs to another website', async () => {
