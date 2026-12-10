@@ -237,6 +237,9 @@ M2 — Traffic & Behavior Analytics
   - Kept CORS restricted to the local dashboard and demo origins, retained the 8 KB JSON limit, and added a standardized response for malformed JSON.
   - Confirmed the collector checks that `websiteId` exists; documented that this and CORS are not event authentication.
   - Updated OpenAPI and backend setup notes; added rate limit, CORS, and malformed JSON tests. Tests have not been run.
+- **M3-P1-02 — Data Retention** (P1) — implemented locally on `feature/data-retention`; manual cleanup verified.
+  - Added configurable retention with a 90-day default, startup plus daily cleanup, and a manual `db:cleanup` command.
+  - Events expire based on server-side `receivedAt`; old sessions are deleted after their expired events are removed and no events remain.
 
 ## Next Tasks
 

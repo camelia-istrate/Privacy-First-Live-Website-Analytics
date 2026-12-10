@@ -18,6 +18,20 @@ Backendul folosește Node.js, Express, TypeScript, Prisma și PostgreSQL.
 
 Specificația OpenAPI este în `backend/src/docs/openapi.ts`. Scriptul `/tracker.js` este servit separat de backend.
 
+## Retenția datelor
+
+`DATA_RETENTION_DAYS` stabilește perioada de păstrare în zile și trebuie să fie un număr întreg pozitiv. Valoarea implicită este `90`. Evenimentele sunt șterse când `receivedAt` este mai vechi decât cutoff-ul calculat la momentul cleanup-ului. După ștergerea evenimentelor expirate, sunt șterse sesiunile mai vechi decât același cutoff care nu mai au evenimente. Evenimentele mai noi păstrează sesiunea asociată.
+
+Backend-ul rulează cleanup-ul o dată la pornire și apoi o dată pe zi. Cleanup-ul manual se poate porni din `backend/`:
+
+Se porneste Prisma Studio din backendnpm.cmd run db:studio
+
+```powershell
+npm.cmd run db:cleanup
+```
+
+Comanda folosește `DATA_RETENTION_DAYS` din `.env` sau valoarea implicită și raportează cutoff-ul, numărul de evenimente șterse și numărul de sesiuni șterse. În Docker Compose, variabila poate fi definită în fișierul `.env` din rădăcina repository-ului; în lipsa ei se folosesc 90 de zile.
+
 Endpointul page views folosește filtrele `websiteId`, `from` și `to`, la fel ca ruta overview. Datele sunt grupate pe zile calendaristice UTC pentru intervalul `[from, to)`. Zilele fără evenimente sunt incluse cu `pageViews: 0`, iar rezultatele sunt ordonate cronologic.
 
 ```powershell
