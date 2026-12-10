@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-const eventTypes = [
+export const allowedEventTypes = [
   'page_view',
   'product_view',
   'add_to_cart',
@@ -65,7 +65,7 @@ export const eventSchema = z.strictObject({
     .max(64)
     .regex(/^[a-zA-Z0-9-]+$/),
   sessionId: z.uuid(),
-  eventType: z.enum(eventTypes),
+  eventType: z.enum(allowedEventTypes),
   path: pathSchema,
   referrerDomain: referrerDomainSchema,
   timestamp: z.iso.datetime(),

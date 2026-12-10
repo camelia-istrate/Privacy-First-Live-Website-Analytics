@@ -1,3 +1,6 @@
+import { allowedEventTypes } from '../events/event.schema.js'
+import { MAX_EVENT_PAYLOAD_BYTES } from '../privacy/privacy.audit.js'
+
 const openApiSpec = {
   openapi: '3.0.3',
   info: {
@@ -21,8 +24,163 @@ const openApiSpec = {
       name: 'Events',
       description: 'Event collection',
     },
+    {
+      name: 'Privacy',
+      description: 'Active privacy rules and aggregate collector audit counters',
+    },
   ],
   paths: {
+    '/api/privacy/status': {
+      get: {
+        tags: ['Privacy'],
+        summary: 'Get active privacy configuration',
+        description:
+          'Returns the effective data retention period and the event collection rules enforced by the collector.',
+        operationId: 'getPrivacyStatus',
+        responses: {
+          '200': {
+            description: 'Active privacy configuration',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  required: ['success', 'data'],
+                  properties: {
+                    success: { type: 'boolean', enum: [true] },
+                    data: {
+                      type: 'object',
+                      required: ['retention', 'collection'],
+                      properties: {
+                        retention: {
+                          type: 'object',
+                          required: ['days'],
+                          properties: { days: { type: 'integer', minimum: 1 } },
+                        },
+                        collection: {
+                          type: 'object',
+                          required: [
+                            'allowedEventTypes',
+                            'maxPayloadBytes',
+                            'path',
+                            'referrer',
+                          ],
+                          properties: {
+                            allowedEventTypes: {
+                              type: 'array',
+                              items: { type: 'string', enum: allowedEventTypes },
+                            },
+                            maxPayloadBytes: {
+                              type: 'integer',
+                              example: MAX_EVENT_PAYLOAD_BYTES,
+                            },
+                            path: {
+                              type: 'object',
+                              required: [
+                                'queryParametersAllowed',
+                                'fragmentsAllowed',
+                                'emailAddressesAllowed',
+                                'phoneNumbersAllowed',
+                                'malformedEncodingAllowed',
+                              ],
+                              properties: {
+                                queryParametersAllowed: {
+                                  type: 'boolean',
+                                  enum: [false],
+                                },
+                                fragmentsAllowed: {
+                                  type: 'boolean',
+                                  enum: [false],
+                                },
+                                emailAddressesAllowed: {
+                                  type: 'boolean',
+                                  enum: [false],
+                                },
+                                phoneNumbersAllowed: {
+                                  type: 'boolean',
+                                  enum: [false],
+                                },
+                                malformedEncodingAllowed: {
+                                  type: 'boolean',
+                                  enum: [false],
+                                },
+                              },
+                            },
+                            referrer: {
+                              type: 'object',
+                              required: [
+                                'hostnameOnly',
+                                'normalizedToLowercase',
+                                'emailAddressesAllowed',
+                                'phoneNumbersAllowed',
+                              ],
+                              properties: {
+                                hostnameOnly: { type: 'boolean', enum: [true] },
+                                normalizedToLowercase: {
+                                  type: 'boolean',
+                                  enum: [true],
+                                },
+                                emailAddressesAllowed: {
+                                  type: 'boolean',
+                                  enum: [false],
+                                },
+                                phoneNumbersAllowed: {
+                                  type: 'boolean',
+                                  enum: [false],
+                                },
+                              },
+                            },
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    '/api/privacy/audit': {
+      get: {
+        tags: ['Privacy'],
+        summary: 'Get aggregate collector audit counters',
+        description:
+          'Returns process-local counts for collector requests accepted with HTTP 201 and rejected with a 4xx response. Counts reset when the backend process restarts and contain no event payloads.',
+        operationId: 'getPrivacyAudit',
+        responses: {
+          '200': {
+            description: 'Aggregate collector audit counters',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  required: ['success', 'data'],
+                  properties: {
+                    success: { type: 'boolean', enum: [true] },
+                    data: {
+                      type: 'object',
+                      required: [
+                        'acceptedEvents',
+                        'rejectedEvents',
+                        'scope',
+                        'storage',
+                      ],
+                      properties: {
+                        acceptedEvents: { type: 'integer', minimum: 0 },
+                        rejectedEvents: { type: 'integer', minimum: 0 },
+                        scope: { type: 'string', enum: ['since_process_start'] },
+                        storage: { type: 'string', enum: ['in_memory'] },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
     '/api/analytics/funnel': {
       get: {
         tags: ['Analytics'],

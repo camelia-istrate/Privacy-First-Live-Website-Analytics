@@ -240,6 +240,11 @@ M2 — Traffic & Behavior Analytics
 - **M3-P1-02 — Data Retention** (P1) — implemented locally on `feature/data-retention`; manual cleanup verified.
   - Added configurable retention with a 90-day default, startup plus daily cleanup, and a manual `db:cleanup` command.
   - Events expire based on server-side `receivedAt`; old sessions are deleted after their expired events are removed and no events remain.
+  
+- **M3-P1-04 — Privacy Status & Audit API** (P1) — implemented and verified locally on `feature/privacy-audit`.
+  - Added `GET /api/privacy/status` for the effective retention period, allowed event types, payload limit, and path/referrer privacy rules.
+  - Added `GET /api/privacy/audit` with in-memory accepted (`201`) and rejected (`4xx`) collector request counts. The counters reset on backend restart and store no payloads.
+  - Documented both endpoints in OpenAPI and the backend README. Manual endpoint checks passed; all 105 backend tests passed and the TypeScript build completed without visible errors.
 
 ## Next Tasks
 
