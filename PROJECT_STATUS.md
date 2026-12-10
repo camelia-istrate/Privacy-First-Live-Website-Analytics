@@ -265,8 +265,13 @@ M2 — Traffic & Behavior Analytics
   - Verified with PostgreSQL and two SSE connections that a valid event was stored and produced one notification for the matching site. Duplicate and invalid events produced none.
   - All 111 backend tests, build, and lint passed.
 
+- **M3-P2-03 — Real-Time Statistics API** (P2) — implemented in PR #50.
+  - Added `GET /api/analytics/realtime` for distinct active sessions, total events, and UTC minute buckets over the last five minutes.
+  - Returns up to ten recent events with their type, path, and server receipt time. The response omits session and event IDs.
+  - Documented the endpoint in Swagger and the backend README. All 115 backend tests, build, and lint passed. Verified time boundaries, ordering, and grouping against PostgreSQL.
+
 ## Next Tasks
 
 - **M2-C-01 — Analytics Integration** (P1 and P2) — verify the dashboard in the browser with real storefront events and compare the results with PostgreSQL.
-- **M3-P2-03 — Real-Time Statistics API** (P2).
+- **M3-P2-04 — Shared SSE Frontend Client** (P2).
 
