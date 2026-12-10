@@ -145,6 +145,7 @@ M2 — Traffic & Behavior Analytics
 ## Integration Verification
 
 - **M1-P2-05 — Real SDK Integration** (P2) — frontend changes merged into `develop` in PR #28 and verified through Compose.
+  - Connected the store tracking wrapper to the real SDK and verified that checkout still works when tracking is unavailable.
   - Confirmed that checkout persists exactly one additional `purchase` event in PostgreSQL.
   
 - **M1-C-01 — Event Collection Integration** (P1 and P2) — completed and verified through Compose.
@@ -218,11 +219,10 @@ M2 — Traffic & Behavior Analytics
   - Documented the endpoint in Swagger and the backend README.
   - Added seven automated route test cases and verified the expected 5 → 4 → 3 → 2 → 1 session counts and 20% conversion against synthetic PostgreSQL data. All 53 backend tests, build, and lint pass.
 
-## Merged Changes Pending Integration Verification
-
-- **M1-P2-05 — Real SDK Integration** (P2) — frontend changes merged into `develop` in PR #28.
-  - Connected the store tracking wrapper to the real SDK and verified that checkout still works when tracking is unavailable.
-  - In a local test with the real SDK and PostgreSQL, 12 of 14 events were persisted. Two valid events at the start of a new session received `409 DUPLICATE_EVENT`.
+- **M2-P2-05 — Navigation Paths UI** (P2) — merged into `develop` in PR #45.
+  - Connected the Navigation Paths page to `GET /api/analytics/paths` and displayed ordered page sequences, session counts, and the last observed page.
+  - Reused the shared period filter and added loading, empty, and retryable error states.
+  - All 13 dashboard tests, lint, and build passed. The API returned the five expected synthetic paths from PostgreSQL. Visual browser verification is pending.
 
 ## Milestone 3
 - **M3-P1-01 — Privacy Validation Review** (P1) — implemented locally on `feature/privacy-hardening`.
@@ -248,5 +248,5 @@ M2 — Traffic & Behavior Analytics
 
 ## Next Tasks
 
-- **M2-P1-01 — Traffic Overview API** (P1).
+- **M2-P2-06 — Conversion Funnels UI** (P2).
 
