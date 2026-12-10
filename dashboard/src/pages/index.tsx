@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import ConversionFunnelPanel from '../features/funnels/ConversionFunnelPanel'
 import {
   getNavigationPaths,
   type NavigationPath,
@@ -376,12 +377,22 @@ export function NavigationPathsPage() {
 }
 
 export function ConversionFunnelsPage() {
+  const [period, setPeriod] = useState<TrafficPeriod>('7d')
+
   return (
-    <PlaceholderPage
-      eyebrow="Behavior"
-      title="Conversion funnels"
-      description="See how visitors move through important steps on your website."
-    />
+    <>
+      <PageHeading
+        eyebrow="Behavior"
+        title="Conversion funnels"
+        description="See how many sessions reach each stage and where visitors stop."
+      >
+        <PeriodFilter
+          defaultValue={period}
+          onChange={(value) => setPeriod(value as TrafficPeriod)}
+        />
+      </PageHeading>
+      <ConversionFunnelPanel key={period} period={period} />
+    </>
   )
 }
 
