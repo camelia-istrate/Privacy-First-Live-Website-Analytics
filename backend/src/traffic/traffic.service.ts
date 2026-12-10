@@ -95,3 +95,39 @@ export async function getTopPages(
     pageViews: _count._all,
   }))
 }
+
+export type ReferrerSource = {
+  source: string
+  sessions: number
+  percentage: number
+}
+
+export async function getReferrerAnalytics(
+  { websiteId, from, to }: TrafficFilters,
+  db: Pick<Prisma.TransactionClient, 'session'> = prisma,
+): Promise<ReferrerSource[]> {
+  const groups = await db.session.groupBy({
+    by: ['referrerDomain'],
+    where: {
+      websiteId,
+      startedAt: { gte: from, lt: to },
+    },
+    _count: { _all: true },
+  })
+
+  const totalSessions = groups.reduce(
+    (total, group) => total + group._count._all,
+    0,
+  )
+
+  return groups
+    .map(({ referrerDomain, _count }) => ({
+      source: referrerDomain ?? 'Direct / Unknown',
+      sessions: _count._all,
+      percentage:
+        totalSessions === 0
+          ? 0
+          : Math.round((_count._all / totalSessions) * 10000) / 100,
+    }))
+    .sort((a, b) => b.sessions - a.sessions || a.source.localeCompare(b.source))
+}

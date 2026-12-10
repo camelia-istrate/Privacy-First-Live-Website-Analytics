@@ -172,6 +172,12 @@ M2 — Traffic & Behavior Analytics
   - Groups `page_view` events by path and sorts them by page view count in descending order.
   - Documented the endpoint in OpenAPI and the backend README.
   - Added service and route tests. All 76 backend tests pass; lint and build pass.
+
+- **M2-P1-04 — Referrer Analytics API** (P1) — implemented locally on `feature/referrer-analytics`.
+  - Added `GET /api/analytics/referrers` with the shared `websiteId`, `from`, and `to` filters.
+  - Groups sessions by referrer domain, labels null domains as `Direct / Unknown`, and returns session counts with percentages.
+  - Documented the endpoint in OpenAPI and the backend README.
+  - Added service and route tests. All 85 backend tests pass.
   
 ## Merged Changes Pending Integration Verification
 

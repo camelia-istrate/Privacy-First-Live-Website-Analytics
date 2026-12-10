@@ -380,6 +380,95 @@ const openApiSpec = {
         },
       },
     },
+    '/api/analytics/referrers': {
+      get: {
+        tags: ['Analytics'],
+        summary: 'Get traffic sessions by referrer source',
+        description:
+          'Groups sessions started in [from, to) by their initial referrer domain. Sessions without a referrer domain are returned as Direct / Unknown. Percentages are on a 0 to 100 scale. Dates default to the last seven days. If only one date is supplied, the other is set seven days away.',
+        operationId: 'getReferrerAnalytics',
+        parameters: [
+          {
+            name: 'websiteId',
+            in: 'query',
+            schema: {
+              type: 'string',
+              default: 'demo-store',
+              maxLength: 64,
+              pattern: '^[a-zA-Z0-9-]+$',
+            },
+          },
+          {
+            name: 'from',
+            in: 'query',
+            schema: { type: 'string', format: 'date-time' },
+          },
+          {
+            name: 'to',
+            in: 'query',
+            schema: { type: 'string', format: 'date-time' },
+          },
+        ],
+        responses: {
+          '200': {
+            description: 'Session counts and percentages by traffic source',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  required: ['success', 'data'],
+                  properties: {
+                    success: { type: 'boolean', enum: [true] },
+                    data: {
+                      type: 'object',
+                      required: ['referrers'],
+                      properties: {
+                        referrers: {
+                          type: 'array',
+                          items: {
+                            type: 'object',
+                            required: ['source', 'sessions', 'percentage'],
+                            properties: {
+                              source: {
+                                type: 'string',
+                                description:
+                                  'Referrer domain, or Direct / Unknown when the domain is null',
+                              },
+                              sessions: { type: 'integer', minimum: 0 },
+                              percentage: {
+                                type: 'number',
+                                minimum: 0,
+                                maximum: 100,
+                              },
+                            },
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          '400': {
+            description: 'Invalid traffic filters',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/ErrorResponse' },
+              },
+            },
+          },
+          '500': {
+            description: 'Internal server error',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/ErrorResponse' },
+              },
+            },
+          },
+        },
+      },
+    },
     '/api/analytics/overview': {
       get: {
         tags: ['Analytics'],
