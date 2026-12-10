@@ -229,6 +229,11 @@ M2 — Traffic & Behavior Analytics
   - Reused the shared period filter and added loading, empty, and retryable error states.
   - All 15 dashboard tests, lint, and build passed. The API returned the expected 5 → 4 → 3 → 2 → 1 session counts and 20% conversion on synthetic PostgreSQL data. Visual browser verification is pending.
 
+- **M2-P2-07 — Behavior Analytics Testing** (P2) — merged into `develop` in PR #47.
+  - Added `db:verify:behavior` to check navigation paths, funnel counts, conversion and drop-off rates, and time boundaries against synthetic PostgreSQL data.
+  - Added tests for purchases before checkout and for outdated responses after changing the period on both dashboard pages.
+  - All 106 backend tests and 17 dashboard tests passed. The PostgreSQL verification, builds, and lint checks passed.
+
 ## Milestone 3
 - **M3-P1-01 — Privacy Validation Review** (P1) — implemented locally on `feature/privacy-hardening`.
   - Strengthened path validation to reject email addresses and phone numbers, including percent-encoded values; malformed encoding is also rejected.
@@ -253,5 +258,5 @@ M2 — Traffic & Behavior Analytics
 
 ## Next Tasks
 
-- **M2-P2-07 — Behavior Analytics Testing** (P2).
+- **M2-C-01 — Analytics Integration** (P1 and P2) — verify the dashboard in the browser with real storefront events and compare the results with PostgreSQL.
 
