@@ -75,6 +75,8 @@ window.analytics.track('add_to_cart')
 
 Evenimentele sunt trimise către `POST /api/events`. Un răspuns HTTP `201` indică acceptarea evenimentului. Pentru magazinul demonstrativ, tagul SDK este configurat în `demo-website/index.html`. Backend-ul permite origin-ul local `http://localhost:5174` prin configurația CORS existentă.
 
+Collector-ul acceptă numai câmpurile definite în schema evenimentului și respinge payload-uri JSON mai mari de 8 KB cu HTTP `413`. Rutele care conțin adrese de email sau numere de telefon, inclusiv în formă percent-encoded, sunt respinse; referrer-ul este limitat la hostname și normalizat la litere mici. Payload-urile respinse nu sunt incluse în răspunsurile API sau în logurile aplicației.
+
 ## Cerințe
 
 - Node.js 24.15 sau o versiune mai nouă din seria 24.x LTS, pentru dezvoltare locală

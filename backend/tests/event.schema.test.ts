@@ -56,6 +56,19 @@ describe('eventSchema', () => {
     ).toBe(false)
   })
 
+  it('enforces the documented path and referrer length limits', () => {
+    expect(
+      eventSchema.safeParse({ ...validEvent, path: `/${'a'.repeat(2048)}` })
+        .success,
+    ).toBe(false)
+    expect(
+      eventSchema.safeParse({
+        ...validEvent,
+        referrerDomain: `${'a'.repeat(64)}.com`,
+      }).success,
+    ).toBe(false)
+  })
+
   it('rejects email addresses and phone numbers in the path', () => {
     expect(
       eventSchema.safeParse({
@@ -71,11 +84,33 @@ describe('eventSchema', () => {
     ).toBe(false)
   })
 
+  it('rejects percent-encoded contact details and malformed path encoding', () => {
+    expect(
+      eventSchema.safeParse({
+        ...validEvent,
+        path: '/contact/person%40example.com',
+      }).success,
+    ).toBe(false)
+    expect(
+      eventSchema.safeParse({ ...validEvent, path: '/contact/%E0%A4%A' })
+        .success,
+    ).toBe(false)
+  })
+
   it('rejects a full referrer URL', () => {
     expect(
       eventSchema.safeParse({
         ...validEvent,
         referrerDomain: 'https://google.com/search',
+      }).success,
+    ).toBe(false)
+  })
+
+  it('rejects a referrer hostname containing a phone number', () => {
+    expect(
+      eventSchema.safeParse({
+        ...validEvent,
+        referrerDomain: '40722123456.example.com',
       }).success,
     ).toBe(false)
   })
@@ -96,5 +131,12 @@ describe('eventSchema', () => {
         referrerDomain: 'google.com',
       }).success,
     ).toBe(true)
+  })
+
+  it('normalizes referrer domains to lowercase', () => {
+    expect(
+      eventSchema.parse({ ...validEvent, referrerDomain: 'Google.COM' })
+        .referrerDomain,
+    ).toBe('google.com')
   })
 })
