@@ -246,6 +246,14 @@ Pentru a verifica interogările de trafic cu PostgreSQL, pornește baza de date,
 npm.cmd run db:verify:traffic
 ```
 
+Pentru trasee și funnel, rulează din `backend`, cu PostgreSQL pornit și migrările aplicate:
+
+```powershell
+npm.cmd run db:verify:behavior
+```
+
+Scriptul verifică cinci trasee, funnel-ul 5 → 4 → 3 → 2 → 1, conversia de 20%, ratele de abandon și intervalele goale sau cu evenimente la limita superioară. Folosește un site temporar și șterge datele de verificare la final.
+
 Verificatorul inserează temporar același set sintetic pentru un website izolat, compară overview-ul, seriile zilnice, paginile populare și sursele de trafic cu valorile așteptate, verifică un interval fără date și șterge datele temporare la final.
 
 ## Verificări

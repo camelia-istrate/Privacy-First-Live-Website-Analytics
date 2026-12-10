@@ -10,6 +10,27 @@ const filters = {
 }
 
 describe('getConversionFunnel', () => {
+  it('does not count a purchase before checkout when no later purchase occurs', async () => {
+    const findMany = vi
+      .fn()
+      .mockResolvedValue(
+        [
+          'page_view',
+          'product_view',
+          'add_to_cart',
+          'purchase',
+          'checkout_started',
+        ].map((eventType) => ({ sessionId: 'a', eventType })),
+      )
+    const result = await getConversionFunnel(filters, { event: { findMany } })
+
+    expect(result.steps.map(({ sessions }) => sessions)).toEqual([
+      1, 1, 1, 1, 0,
+    ])
+    expect(result.steps[4].dropOffRate).toBe(100)
+    expect(result.conversionRate).toBe(0)
+  })
+
   it('filters by site, session and event timestamps and requests deterministic ordering', async () => {
     const findMany = vi.fn().mockResolvedValue([])
     await getConversionFunnel(filters, { event: { findMany } })
