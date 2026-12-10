@@ -7,6 +7,7 @@ import navigationRoutes from './navigation/navigation.routes.js'
 import funnelRoutes from './funnels/funnel.routes.js'
 import path from 'node:path'
 import trafficRoutes from './traffic/traffic.routes.js'
+import realtimeRoutes from './realtime/realtime.routes.js'
 import { collectorRateLimiter } from './security/collector-rate-limit.js'
 import privacyRoutes from './privacy/privacy.routes.js'
 import {
@@ -53,6 +54,7 @@ app.use('/api/events', eventRoutes)
 app.use('/api/analytics', navigationRoutes)
 app.use('/api/analytics', funnelRoutes)
 app.use('/api/analytics', trafficRoutes)
+app.use('/api/analytics', realtimeRoutes)
 app.use('/api/privacy', privacyRoutes)
 
 app.use((_req, res) => {

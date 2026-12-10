@@ -76,6 +76,16 @@ Endpointul Referrers grupează sesiunile după domeniul inițial de referrer pen
 Invoke-RestMethod 'http://localhost:3000/api/analytics/referrers?websiteId=demo-store&from=2026-12-08T10:00:00Z&to=2026-12-08T11:01:00Z' | ConvertTo-Json -Depth 6
 ```
 
+## Fluxul live de analytics
+
+`GET /api/analytics/live` deschide un flux SSE pentru site-ul selectat prin `websiteId` (implicit `demo-store`). Din PowerShell, poți verifica deschiderea conexiunii:
+
+```powershell
+curl.exe -N "http://localhost:3000/api/analytics/live?websiteId=demo-store"
+```
+
+Serverul trimite `: connected` imediat și `: heartbeat` la fiecare 15 secunde. Apasă Ctrl+C pentru a închide fluxul. Mesajele `analytics_updated` conțin doar `websiteId`. Testele SSE publică astfel de mesaje direct. Integrarea cu Event Collector urmează în M3-P2-02.
+
 ## Integrarea Tracking SDK
 
 În dezvoltarea locală, pornește backend-ul și verifică faptul că SDK-ul este servit deschizând `http://localhost:3000/tracker.js`. Browserul va afișa cod JavaScript. Această verificare confirmă disponibilitatea scriptului; pentru integrarea pe un website, adaugă tagul de mai jos în pagina HTML:
