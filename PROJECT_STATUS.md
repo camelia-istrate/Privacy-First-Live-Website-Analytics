@@ -190,6 +190,12 @@ M2 — Traffic & Behavior Analytics
   - Added tests for displayed data, loading and empty states, period changes, and retry behavior. All 11 dashboard tests pass.
   - The dashboard build passes.
   
+- **M2-P1-07 — Traffic Analytics Testing** (P1) — implemented locally on `test/traffic-analytics`.
+  - Added backend route and service tests for overview filters, synthetic traffic counts, top pages, and referrer analytics.
+  - Added a PostgreSQL verification script that checks overview, daily page views, top pages, referrers, and an empty interval against the shared synthetic dataset.
+  - Refactored the synthetic seed to use the shared dataset generator.
+  - Backend suite: 94 tests passed. PostgreSQL traffic verification passed.
+  
 ## Merged Changes Pending Integration Verification
 
 - **M2-P2-01 — Navigation Paths Algorithm** (P2) — merged into `develop` in PR #30.

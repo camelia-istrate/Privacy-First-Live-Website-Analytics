@@ -5,6 +5,7 @@ import {
   getPageViewsOverTime,
   getReferrerAnalytics,
   getTopPages,
+  getTrafficOverview,
 } from '../src/traffic/traffic.service.js'
 
 vi.mock('../src/traffic/traffic.service.js', () => ({
@@ -17,6 +18,8 @@ vi.mock('../src/traffic/traffic.service.js', () => ({
 const service = vi.mocked(getPageViewsOverTime)
 const topPagesService = vi.mocked(getTopPages)
 const referrersService = vi.mocked(getReferrerAnalytics)
+const overviewService = vi.mocked(getTrafficOverview)
+const overviewRoute = '/api/analytics/overview'
 const route = '/api/analytics/pageviews'
 const topPagesRoute = '/api/analytics/pages'
 const referrersRoute = '/api/analytics/referrers'
@@ -26,6 +29,64 @@ afterEach(() => {
   service.mockReset()
   topPagesService.mockReset()
   referrersService.mockReset()
+  overviewService.mockReset()
+})
+
+describe('GET /api/analytics/overview', () => {
+  it('uses the default site and seven-day window', async () => {
+    vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-09T12:00:00Z'))
+    overviewService.mockResolvedValue({ pageViews: 19, sessions: 5 })
+
+    const response = await request(app).get(overviewRoute)
+
+    expect(response.status).toBe(200)
+    expect(response.body).toEqual({
+      success: true,
+      data: { pageViews: 19, sessions: 5 },
+    })
+    expect(overviewService).toHaveBeenCalledWith({
+      websiteId: 'demo-store',
+      from: new Date('2026-12-02T12:00:00Z'),
+      to: new Date('2026-12-09T12:00:00Z'),
+    })
+  })
+
+  it('uses explicit filters and returns the synthetic traffic counts', async () => {
+    overviewService.mockResolvedValue({ pageViews: 19, sessions: 5 })
+
+    const response = await request(app).get(overviewRoute).query({
+      websiteId: 'demo-store',
+      from: '2026-12-08T10:00:00Z',
+      to: '2026-12-08T11:01:00Z',
+    })
+
+    expect(response.status).toBe(200)
+    expect(response.body).toEqual({
+      success: true,
+      data: { pageViews: 19, sessions: 5 },
+    })
+    expect(overviewService).toHaveBeenCalledWith({
+      websiteId: 'demo-store',
+      from: new Date('2026-12-08T10:00:00Z'),
+      to: new Date('2026-12-08T11:01:00Z'),
+    })
+  })
+
+  it.each([
+    'websiteId=invalid%20site',
+    'from=2026-12-01',
+    'from=2026-12-02T00:00:00Z&to=2026-12-01T00:00:00Z',
+    'from=2026-12-01T00:00:00Z&to=2026-12-01T00:00:00Z',
+  ])('rejects invalid filters (%s)', async (query) => {
+    const response = await request(app).get(`${overviewRoute}?${query}`)
+
+    expect(response.status).toBe(400)
+    expect(response.body).toMatchObject({
+      success: false,
+      error: { code: 'VALIDATION_ERROR' },
+    })
+    expect(overviewService).not.toHaveBeenCalled()
+  })
 })
 
 describe('GET /api/analytics/pageviews', () => {
