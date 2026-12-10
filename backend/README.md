@@ -78,6 +78,8 @@ Invoke-RestMethod 'http://localhost:3000/api/analytics/referrers?websiteId=demo-
 
 ## Fluxul live de analytics
 
+`GET /api/analytics/realtime?websiteId=demo-store` returnează activitatea primită de server în ultimele cinci minute. Răspunsul include `activeSessions` (sesiuni distincte), `totalEvents`, `eventsPerMinute` (minute UTC, inclusiv minute fără activitate) și `recentEvents` (cel mult zece evenimente, începând cu cel mai nou). Lista recentă include tipul, ruta și ora recepției, fără identificatori de sesiune sau de eveniment. Sesiunile active măsoară activitatea recent observată.
+
 `GET /api/analytics/live` deschide un flux SSE pentru site-ul selectat prin `websiteId` (implicit `demo-store`). Din PowerShell, poți verifica deschiderea conexiunii:
 
 ```powershell
