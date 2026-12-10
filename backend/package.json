@@ -16,6 +16,7 @@
     "db:migrate": "prisma migrate dev",
     "db:seed": "prisma db seed",
     "db:seed:synthetic": "tsx prisma/seed-synthetic.ts",
+    "db:cleanup": "tsx prisma/cleanup.ts",
     "db:verify:traffic": "tsx prisma/verify-traffic-analytics.ts",
     "db:studio": "prisma studio",
     "prebuild": "prisma generate"
