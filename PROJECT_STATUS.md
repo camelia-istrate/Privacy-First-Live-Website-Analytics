@@ -256,7 +256,12 @@ M2 — Traffic & Behavior Analytics
   - Added `GET /api/privacy/audit` with in-memory accepted (`201`) and rejected (`4xx`) collector request counts. The counters reset on backend restart and store no payloads.
   - Documented both endpoints in OpenAPI and the backend README. Manual endpoint checks passed; all 105 backend tests passed and the TypeScript build completed without visible errors.
 
+- **M3-P2-01 — SSE Backend** (P2) — merged into `develop` in PR #48.
+  - Added `GET /api/analytics/live` with website-scoped `analytics_updated` notifications, 15-second heartbeats, and cleanup when clients disconnect.
+  - Documented the SSE endpoint in Swagger and the backend README. All 109 backend tests, build, and lint passed.
+
 ## Next Tasks
 
 - **M2-C-01 — Analytics Integration** (P1 and P2) — verify the dashboard in the browser with real storefront events and compare the results with PostgreSQL.
+- **M3-P2-02 — Event Collector Integration** (P2) — publish SSE notifications after events are successfully stored.
 
