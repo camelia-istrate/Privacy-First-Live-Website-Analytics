@@ -14,6 +14,7 @@ Backendul folosește Node.js, Express, TypeScript, Prisma și PostgreSQL.
 | GET    | `http://localhost:3000/api/analytics/overview`  | Returnează statisticile generale de trafic pentru perioada selectată |
 | GET    | `http://localhost:3000/api/analytics/pageviews` | Returnează numărul zilnic de page views pentru perioada selectată    |
 | GET    | `http://localhost:3000/api/analytics/pages`     | Returnează paginile ordonate după numărul de page views              |
+| GET    | `http://localhost:3000/api/analytics/referrers` | Returnează distribuția sesiunilor după sursa de trafic |
 
 Specificația OpenAPI este în `backend/src/docs/openapi.ts`. Scriptul `/tracker.js` este servit separat de backend.
 
@@ -46,6 +47,12 @@ Invoke-RestMethod 'http://localhost:3000/api/analytics/funnel?websiteId=demo-sto
 ```
 
 `data.steps` conține cele cinci etape, numărul sesiunilor și procentul de abandon față de etapa precedentă. `data.conversionRate` este procentul sesiunilor care au finalizat funnel-ul dintre cele care l-au început. Ratele indisponibile sunt `null`.
+
+Endpointul Referrers grupează sesiunile după domeniul inițial de referrer pentru intervalul `[from, to)`. Sesiunile fără domeniu sunt returnate ca `Direct / Unknown`. Fiecare sursă include numărul sesiunilor și ponderea procentuală din total, pe o scară de la 0 la 100. Filtrele sunt `websiteId`, `from` și `to`; implicit se folosesc `demo-store` și ultimele șapte zile.
+
+```powershell
+Invoke-RestMethod 'http://localhost:3000/api/analytics/referrers?websiteId=demo-store&from=2026-12-08T10:00:00Z&to=2026-12-08T11:01:00Z' | ConvertTo-Json -Depth 6
+```
 
 ## Integrarea Tracking SDK
 

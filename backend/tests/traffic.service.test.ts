@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
   getPageViewsOverTime,
+  getReferrerAnalytics,
   getTopPages,
   getTrafficOverview,
 } from '../src/traffic/traffic.service.js'
@@ -144,5 +145,54 @@ describe('getTrafficOverview', () => {
     } as never)
 
     expect(result).toEqual([])
+  })
+})
+
+describe('getReferrerAnalytics', () => {
+  it('groups sessions by referrer, labels null sources, and calculates percentages', async () => {
+    const groupBy = vi.fn().mockResolvedValue([
+      { referrerDomain: 'google.com', _count: { _all: 2 } },
+      { referrerDomain: null, _count: { _all: 3 } },
+      { referrerDomain: 'example.com', _count: { _all: 1 } },
+    ])
+
+    const result = await getReferrerAnalytics(filters, {
+      session: { groupBy },
+    } as never)
+
+    expect(result).toEqual([
+      { source: 'Direct / Unknown', sessions: 3, percentage: 50 },
+      { source: 'google.com', sessions: 2, percentage: 33.33 },
+      { source: 'example.com', sessions: 1, percentage: 16.67 },
+    ])
+    expect(groupBy).toHaveBeenCalledWith({
+      by: ['referrerDomain'],
+      where: {
+        websiteId: filters.websiteId,
+        startedAt: { gte: filters.from, lt: filters.to },
+      },
+      _count: { _all: true },
+    })
+  })
+
+  it('orders tied sources alphabetically and returns an empty list without sessions', async () => {
+    const groupBy = vi.fn().mockResolvedValue([
+      { referrerDomain: 'google.com', _count: { _all: 2 } },
+      { referrerDomain: 'bing.com', _count: { _all: 2 } },
+    ])
+
+    const result = await getReferrerAnalytics(filters, {
+      session: { groupBy },
+    } as never)
+
+    expect(result).toEqual([
+      { source: 'bing.com', sessions: 2, percentage: 50 },
+      { source: 'google.com', sessions: 2, percentage: 50 },
+    ])
+
+    groupBy.mockResolvedValue([])
+    await expect(
+      getReferrerAnalytics(filters, { session: { groupBy } } as never),
+    ).resolves.toEqual([])
   })
 })

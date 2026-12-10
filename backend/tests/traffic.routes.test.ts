@@ -3,24 +3,29 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import app from '../src/app.js'
 import {
   getPageViewsOverTime,
+  getReferrerAnalytics,
   getTopPages,
 } from '../src/traffic/traffic.service.js'
 
 vi.mock('../src/traffic/traffic.service.js', () => ({
   getPageViewsOverTime: vi.fn(),
+  getReferrerAnalytics: vi.fn(),
   getTopPages: vi.fn(),
   getTrafficOverview: vi.fn(),
 }))
 
 const service = vi.mocked(getPageViewsOverTime)
 const topPagesService = vi.mocked(getTopPages)
+const referrersService = vi.mocked(getReferrerAnalytics)
 const route = '/api/analytics/pageviews'
 const topPagesRoute = '/api/analytics/pages'
+const referrersRoute = '/api/analytics/referrers'
 
 afterEach(() => {
   vi.restoreAllMocks()
   service.mockReset()
   topPagesService.mockReset()
+  referrersService.mockReset()
 })
 
 describe('GET /api/analytics/pageviews', () => {
@@ -141,5 +146,62 @@ describe('GET /api/analytics/pages', () => {
       error: { code: 'VALIDATION_ERROR' },
     })
     expect(topPagesService).not.toHaveBeenCalled()
+  })
+})
+
+describe('GET /api/analytics/referrers', () => {
+  it('uses the default site and seven-day window', async () => {
+    vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-09T12:00:00Z'))
+    const referrers = [
+      { source: 'Direct / Unknown', sessions: 3, percentage: 60 },
+      { source: 'google.com', sessions: 2, percentage: 40 },
+    ]
+    referrersService.mockResolvedValue(referrers)
+
+    const response = await request(app).get(referrersRoute)
+
+    expect(response.status).toBe(200)
+    expect(response.body).toEqual({ success: true, data: { referrers } })
+    expect(referrersService).toHaveBeenCalledWith({
+      websiteId: 'demo-store',
+      from: new Date('2026-12-02T12:00:00Z'),
+      to: new Date('2026-12-09T12:00:00Z'),
+    })
+  })
+
+  it('uses explicit filters and returns the referrer distribution', async () => {
+    const referrers = [{ source: 'google.com', sessions: 4, percentage: 100 }]
+    referrersService.mockResolvedValue(referrers)
+
+    const response = await request(app).get(referrersRoute).query({
+      websiteId: 'another-store',
+      from: '2026-12-01T10:00:00+02:00',
+      to: '2026-12-02T08:00:00Z',
+    })
+
+    expect(response.status).toBe(200)
+    expect(response.body).toEqual({ success: true, data: { referrers } })
+    expect(referrersService).toHaveBeenCalledWith({
+      websiteId: 'another-store',
+      from: new Date('2026-12-01T08:00:00Z'),
+      to: new Date('2026-12-02T08:00:00Z'),
+    })
+  })
+
+  it.each([
+    'websiteId=invalid%20site',
+    'from=2026-12-01',
+    'from=2026-12-02T00:00:00Z&to=2026-12-01T00:00:00Z',
+    'from=2026-12-01T00:00:00Z&to=2026-12-01T00:00:00Z',
+    'limit=3',
+  ])('rejects invalid filters (%s)', async (query) => {
+    const response = await request(app).get(`${referrersRoute}?${query}`)
+
+    expect(response.status).toBe(400)
+    expect(response.body).toMatchObject({
+      success: false,
+      error: { code: 'VALIDATION_ERROR' },
+    })
+    expect(referrersService).not.toHaveBeenCalled()
   })
 })
