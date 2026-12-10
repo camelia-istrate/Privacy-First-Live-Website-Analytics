@@ -25,6 +25,7 @@ services:
     restart: unless-stopped
     environment:
       PORT: 3000
+      DATA_RETENTION_DAYS: ${DATA_RETENTION_DAYS:-90}
       DATABASE_URL: postgresql://analytics:analytics_dev_password@postgres:5432/privacy_analytics?schema=public
     ports:
       - "3000:3000"

@@ -231,6 +231,10 @@ M2 — Traffic & Behavior Analytics
   - Limits JSON payloads to 8 KB; oversized payloads receive HTTP 413 without exposing their contents.
   - The SDK now sends only the allowed event types. Updated the API documentation and backend README.
   - Backend tests, lint, and build passed.
+  
+- **M3-P1-02 — Data Retention** (P1) — implemented locally on `feature/data-retention`; manual cleanup verified.
+  - Added configurable retention with a 90-day default, startup plus daily cleanup, and a manual `db:cleanup` command.
+  - Events expire based on server-side `receivedAt`; old sessions are deleted after their expired events are removed and no events remain.
 
 ## Next Tasks
 
