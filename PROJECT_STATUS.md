@@ -112,10 +112,10 @@ M2 — Traffic & Behavior Analytics
   - Verified in the browser that the demo website loads the SDK and that `page_view` and `add_to_cart` events are accepted with HTTP 201 responses.
   - Confirmed that the existing CORS configuration allows requests from `http://localhost:5174`.
   - Documented local SDK integration in the backend README.
- - All 27 backend tests pass, and lint passes. Formatting check still reports 6 unchanged files; build has not been run.
-  - Browser verification confirmed that `page_view` and `add_to_cart` return HTTP 201 and reuse the same session ID.
-  - Verified the complete Compose integration: `GET /tracker.js` returns HTTP 200; direct product access sends `page_view` and `product_view` with HTTP 201, distinct event IDs, and the same session ID; `add_to_cart` is also accepted with HTTP 201.
-  - The Compose backend image includes `tracking-sdk/tracker.js`, and the SDK route works from the container.
+- All 27 backend tests pass, and lint passes. Formatting check still reports 6 unchanged files; build has not been run.
+- Browser verification confirmed that `page_view` and `add_to_cart` return HTTP 201 and reuse the same session ID.
+- Verified the complete Compose integration: `GET /tracker.js` returns HTTP 200; direct product access sends `page_view` and `product_view` with HTTP 201, distinct event IDs, and the same session ID; `add_to_cart` is also accepted with HTTP 201.
+- The Compose backend image includes `tracking-sdk/tracker.js`, and the SDK route works from the container.
 
 - **M1-P2-01 — Product Catalog** (P2) — implemented in PR #21.
   - Defined the `Product` type and reused the three static products in the catalog and detail pages.
@@ -147,7 +147,7 @@ M2 — Traffic & Behavior Analytics
 - **M1-P2-05 — Real SDK Integration** (P2) — frontend changes merged into `develop` in PR #28 and verified through Compose.
   - Connected the store tracking wrapper to the real SDK and verified that checkout still works when tracking is unavailable.
   - Confirmed that checkout persists exactly one additional `purchase` event in PostgreSQL.
-  
+
 - **M1-C-01 — Event Collection Integration** (P1 and P2) — completed and verified through Compose.
   - Built and started the full Compose stack; PostgreSQL reported healthy.
   - Verified Home → Products → Product Details navigation, `page_view`, `product_view`, `add_to_cart`, and `remove_from_cart` persistence under the same session. Abandoning checkout recorded `checkout_started` without a `purchase`.
@@ -161,7 +161,7 @@ M2 — Traffic & Behavior Analytics
   - Documented the endpoint in Swagger and the backend README.
   - Added two service tests for the counts and empty results. All 55 backend tests pass; lint, build, and Prettier checks for the task files pass.
   - Verified the endpoint through Podman Compose.
-  
+
 - **M2-P1-02 — Page Views Over Time API** (P1) — implementat local pe `feature/pageviews-analytics`.
   - Adăugat `GET /api/analytics/pageviews`, cu filtrele comune `websiteId`, `from` și `to`.
   - Agregă page views pe zile UTC, completează zilele fără evenimente cu zero și returnează rezultatele cronologic.
@@ -190,13 +190,13 @@ M2 — Traffic & Behavior Analytics
   - Added a popular pages table and a traffic sources distribution chart, with loading, error, and empty states.
   - Added tests for displayed data, loading and empty states, period changes, and retry behavior. All 11 dashboard tests pass.
   - The dashboard build passes.
-  
+
 - **M2-P1-07 — Traffic Analytics Testing** (P1) — implemented locally on `test/traffic-analytics`.
   - Added backend route and service tests for overview filters, synthetic traffic counts, top pages, and referrer analytics.
   - Added a PostgreSQL verification script that checks overview, daily page views, top pages, referrers, and an empty interval against the shared synthetic dataset.
   - Refactored the synthetic seed to use the shared dataset generator.
   - Backend suite: 94 tests passed. PostgreSQL traffic verification passed.
-  
+
 ## Merged Changes Pending Integration Verification
 
 - **M2-P2-01 — Navigation Paths Algorithm** (P2) — merged into `develop` in PR #30.
@@ -235,13 +235,14 @@ M2 — Traffic & Behavior Analytics
   - All 106 backend tests and 17 dashboard tests passed. The PostgreSQL verification, builds, and lint checks passed.
 
 ## Milestone 3
+
 - **M3-P1-01 — Privacy Validation Review** (P1) — implemented locally on `feature/privacy-hardening`.
   - Strengthened path validation to reject email addresses and phone numbers, including percent-encoded values; malformed encoding is also rejected.
   - Validates referrer hostnames, rejects contact details, and normalizes hostnames to lowercase.
   - Limits JSON payloads to 8 KB; oversized payloads receive HTTP 413 without exposing their contents.
   - The SDK now sends only the allowed event types. Updated the API documentation and backend README.
   - Backend tests, lint, and build passed.
-  
+
 - **M3-P1-03 — Collector Security** (P1) — implemented locally on `feature/collector-security`.
   - Added an in-process limit of 120 event requests per minute per client IP and a standardized `429 RATE_LIMIT_EXCEEDED` response.
   - Kept CORS restricted to the local dashboard and demo origins, retained the 8 KB JSON limit, and added a standardized response for malformed JSON.
@@ -250,11 +251,16 @@ M2 — Traffic & Behavior Analytics
 - **M3-P1-02 — Data Retention** (P1) — implemented locally on `feature/data-retention`; manual cleanup verified.
   - Added configurable retention with a 90-day default, startup plus daily cleanup, and a manual `db:cleanup` command.
   - Events expire based on server-side `receivedAt`; old sessions are deleted after their expired events are removed and no events remain.
-  
+
 - **M3-P1-04 — Privacy Status & Audit API** (P1) — implemented and verified locally on `feature/privacy-audit`.
   - Added `GET /api/privacy/status` for the effective retention period, allowed event types, payload limit, and path/referrer privacy rules.
   - Added `GET /api/privacy/audit` with in-memory accepted (`201`) and rejected (`4xx`) collector request counts. The counters reset on backend restart and store no payloads.
   - Documented both endpoints in OpenAPI and the backend README. Manual endpoint checks passed; all 105 backend tests passed and the TypeScript build completed without visible errors.
+
+- **M3-P1-05 — Privacy Center & Integration UI** (P1) — implemented locally on `feature/privacy-center`.
+  - Replaced the dashboard placeholders with a Privacy Center backed by the status and audit APIs, showing retention, allowed event types, active path/referrer rules, payload size, and aggregate collector counters.
+  - Added an integration page with an editable website ID, generated tracker snippet, copy action, and setup instructions based on the configured API URL.
+  - Added dashboard tests for privacy data, unavailable audit counters, and integration script copying. All 20 dashboard tests passed; dashboard lint and build passed. Vite reports a non-blocking bundle-size warning above 500 kB.
 
 - **M3-P2-01 — SSE Backend** (P2) — merged into `develop` in PR #48.
   - Added `GET /api/analytics/live` with website-scoped `analytics_updated` notifications, 15-second heartbeats, and cleanup when clients disconnect.
@@ -274,4 +280,3 @@ M2 — Traffic & Behavior Analytics
 
 - **M2-C-01 — Analytics Integration** (P1 and P2) — verify the dashboard in the browser with real storefront events and compare the results with PostgreSQL.
 - **M3-P2-04 — Shared SSE Frontend Client** (P2).
-
