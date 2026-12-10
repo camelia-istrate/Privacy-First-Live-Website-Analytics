@@ -30,6 +30,47 @@ const openApiSpec = {
     },
   ],
   paths: {
+    '/api/analytics/live': {
+      get: {
+        tags: ['Analytics'],
+        summary: 'Subscribe to analytics update notifications',
+        description:
+          'Opens a persistent SSE connection scoped to one website. The stream sends a heartbeat comment every 15 seconds.',
+        operationId: 'subscribeToAnalytics',
+        parameters: [
+          {
+            name: 'websiteId',
+            in: 'query',
+            schema: {
+              type: 'string',
+              default: 'demo-store',
+              maxLength: 64,
+              pattern: '^[a-zA-Z0-9-]+$',
+            },
+          },
+        ],
+        responses: {
+          '200': {
+            description: 'SSE stream with analytics_updated messages',
+            content: {
+              'text/event-stream': {
+                schema: { type: 'string' },
+                example:
+                  'event: analytics_updated\ndata: {"websiteId":"demo-store"}\n\n',
+              },
+            },
+          },
+          '400': {
+            description: 'Invalid website filter',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/ErrorResponse' },
+              },
+            },
+          },
+        },
+      },
+    },
     '/api/privacy/status': {
       get: {
         tags: ['Privacy'],

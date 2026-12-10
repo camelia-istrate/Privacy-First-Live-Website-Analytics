@@ -2,13 +2,15 @@ import { z } from 'zod'
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000
 
+export const analyticsWebsiteIdSchema = z
+  .string()
+  .min(1)
+  .max(64)
+  .regex(/^[a-zA-Z0-9-]+$/)
+  .default('demo-store')
+
 export const analyticsQuerySchema = z.strictObject({
-  websiteId: z
-    .string()
-    .min(1)
-    .max(64)
-    .regex(/^[a-zA-Z0-9-]+$/)
-    .default('demo-store'),
+  websiteId: analyticsWebsiteIdSchema,
   from: z.iso.datetime({ offset: true }).optional(),
   to: z.iso.datetime({ offset: true }).optional(),
 })
