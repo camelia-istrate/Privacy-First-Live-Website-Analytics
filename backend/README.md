@@ -208,6 +208,14 @@ Setul conține **5 sesiuni, 29 evenimente și 19 page views**. Funnel-ul pe aces
 
 La a doua rulare, comanda trebuie să raporteze 0 sesiuni și 0 evenimente inserate. Pentru verificare, rulează `npm.cmd run db:studio` și caută în tabelele `Session` și `Event` ID-urile care încep cu `c0400000`, respectiv `c0400001`. Sortează evenimentele unei sesiuni după `timestamp`.
 
+Pentru a verifica interogările de trafic cu PostgreSQL, pornește baza de date, configurează `DATABASE_URL` în `backend/.env`, apoi rulează din `backend/`:
+
+```powershell
+npm.cmd run db:verify:traffic
+```
+
+Verificatorul inserează temporar același set sintetic pentru un website izolat, compară overview-ul, seriile zilnice, paginile populare și sursele de trafic cu valorile așteptate, verifică un interval fără date și șterge datele temporare la final.
+
 ## Verificări
 
 Din folderul `backend`:

@@ -54,6 +54,43 @@ describe('getTrafficOverview', () => {
     expect(result).toEqual({ pageViews: 0, sessions: 0 })
   })
 
+  it('matches the synthetic dataset for sessions started in the selected interval', async () => {
+    const syntheticFilters = {
+      websiteId: 'demo-store',
+      from: new Date('2026-12-08T10:00:00Z'),
+      to: new Date('2026-12-08T11:01:00Z'),
+    }
+    const eventCount = vi.fn().mockResolvedValue(19)
+    const sessionCount = vi.fn().mockResolvedValue(5)
+
+    await expect(
+      getTrafficOverview(syntheticFilters, {
+        event: { count: eventCount },
+        session: { count: sessionCount },
+      } as never),
+    ).resolves.toEqual({ pageViews: 19, sessions: 5 })
+
+    expect(eventCount).toHaveBeenCalledWith({
+      where: {
+        eventType: 'page_view',
+        timestamp: {
+          gte: syntheticFilters.from,
+          lt: syntheticFilters.to,
+        },
+        session: { websiteId: 'demo-store' },
+      },
+    })
+    expect(sessionCount).toHaveBeenCalledWith({
+      where: {
+        websiteId: 'demo-store',
+        startedAt: {
+          gte: syntheticFilters.from,
+          lt: syntheticFilters.to,
+        },
+      },
+    })
+  })
+
   it('groups page views by UTC date and fills missing dates with zero', async () => {
     const findMany = vi
       .fn()
@@ -146,9 +183,61 @@ describe('getTrafficOverview', () => {
 
     expect(result).toEqual([])
   })
+
+  it('matches synthetic page popularity within the selected session interval', async () => {
+    const syntheticFilters = {
+      websiteId: 'demo-store',
+      from: new Date('2026-12-08T10:00:00Z'),
+      to: new Date('2026-12-08T11:01:00Z'),
+    }
+    const groupBy = vi.fn().mockResolvedValue([
+      { path: '/', _count: { _all: 5 } },
+      { path: '/products', _count: { _all: 4 } },
+      { path: '/products/clay-vase', _count: { _all: 4 } },
+      { path: '/cart', _count: { _all: 3 } },
+      { path: '/checkout', _count: { _all: 2 } },
+      { path: '/confirmation', _count: { _all: 1 } },
+    ])
+
+    await expect(
+      getTopPages(syntheticFilters, 10, { event: { groupBy } } as never),
+    ).resolves.toEqual([
+      { path: '/', pageViews: 5 },
+      { path: '/products', pageViews: 4 },
+      { path: '/products/clay-vase', pageViews: 4 },
+      { path: '/cart', pageViews: 3 },
+      { path: '/checkout', pageViews: 2 },
+      { path: '/confirmation', pageViews: 1 },
+    ])
+
+    expect(groupBy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          eventType: 'page_view',
+          timestamp: {
+            gte: syntheticFilters.from,
+            lt: syntheticFilters.to,
+          },
+          session: { websiteId: 'demo-store' },
+        },
+      }),
+    )
+  })
 })
 
 describe('getReferrerAnalytics', () => {
+  it('matches the synthetic dataset where all selected sessions have no referrer', async () => {
+    const groupBy = vi.fn().mockResolvedValue([
+      { referrerDomain: null, _count: { _all: 5 } },
+    ])
+
+    await expect(
+      getReferrerAnalytics(filters, { session: { groupBy } } as never),
+    ).resolves.toEqual([
+      { source: 'Direct / Unknown', sessions: 5, percentage: 100 },
+    ])
+  })
+
   it('groups sessions by referrer, labels null sources, and calculates percentages', async () => {
     const groupBy = vi.fn().mockResolvedValue([
       { referrerDomain: 'google.com', _count: { _all: 2 } },
