@@ -1,5 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import ConversionFunnelPanel from '../features/funnels/ConversionFunnelPanel'
+import PrivacyCenterPage from '../features/privacy/PrivacyCenterPage'
+import WebsiteIntegrationPage from '../features/privacy/WebsiteIntegrationPage'
 import {
   getNavigationPaths,
   type NavigationPath,
@@ -13,13 +15,8 @@ import {
 } from '../shared/components'
 import PageViewsChart from '../features/traffic/PageViewsChart'
 import TrafficSourcesChart from '../features/traffic/TrafficSourcesChart'
-import {
-  useTrafficBreakdown,
-} from '../features/traffic/useTrafficBreakdown'
-import type {
-  ReferrerSource,
-  TopPage,
-} from '../features/traffic/trafficApi'
+import { useTrafficBreakdown } from '../features/traffic/useTrafficBreakdown'
+import type { ReferrerSource, TopPage } from '../features/traffic/trafficApi'
 import {
   getFilters,
   useTrafficOverview,
@@ -213,10 +210,7 @@ export function TopPagesPage() {
 
 export function TrafficSourcesPage() {
   const [period, setPeriod] = useState<TrafficPeriod>('7d')
-  const { data, loading, error, retry } = useTrafficBreakdown(
-    period,
-    'sources',
-  )
+  const { data, loading, error, retry } = useTrafficBreakdown(period, 'sources')
   const sources = (data ?? []) as ReferrerSource[]
 
   return (
@@ -406,25 +400,7 @@ export function LiveActivityPage() {
   )
 }
 
-export function PrivacyCenterPage() {
-  return (
-    <PlaceholderPage
-      eyebrow="Workspace"
-      title="Privacy center"
-      description="Review the privacy choices and data practices for your analytics setup."
-    />
-  )
-}
-
-export function WebsiteIntegrationPage() {
-  return (
-    <PlaceholderPage
-      eyebrow="Workspace"
-      title="Website integration"
-      description="Find the information needed to connect a website to analytics."
-    />
-  )
-}
+export { PrivacyCenterPage, WebsiteIntegrationPage }
 
 export function NotFoundPage() {
   return (

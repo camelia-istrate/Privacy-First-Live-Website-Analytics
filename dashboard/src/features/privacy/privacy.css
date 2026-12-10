@@ -1,0 +1,245 @@
+.privacy-page {
+  display: grid;
+  gap: 20px;
+}
+
+.privacy-summary-grid,
+.privacy-rules-grid,
+.privacy-audit-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.privacy-summary-card,
+.privacy-audit-grid > div {
+  display: grid;
+  gap: 8px;
+  padding: 18px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-surface, #fff);
+}
+
+.privacy-card-label,
+.privacy-audit-grid span {
+  color: var(--color-muted);
+  font-size: 11px;
+}
+
+.privacy-summary-card > strong,
+.privacy-audit-grid strong {
+  color: var(--color-ink);
+  font-size: 24px;
+  font-weight: 650;
+}
+
+.privacy-summary-card p,
+.privacy-footnote {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.privacy-panel {
+  min-width: 0;
+}
+
+.privacy-event-list,
+.privacy-rule-list {
+  display: grid;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.privacy-event-list {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.privacy-event-list li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--color-ink);
+  font-size: 12px;
+}
+
+.privacy-rule-indicator {
+  display: inline-grid;
+  width: 21px;
+  height: 21px;
+  place-items: center;
+  border-radius: 7px;
+  background: var(--color-green-soft);
+  color: var(--color-green-dark);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.privacy-rules-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.privacy-rule-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-ink);
+  font-size: 11px;
+}
+
+.privacy-rule-list li:last-child {
+  border-bottom: 0;
+}
+
+.privacy-rule-list strong {
+  font-size: 10px;
+}
+
+.privacy-rule-list .is-blocked {
+  color: var(--color-green-dark);
+}
+
+.privacy-rule-list .is-allowed {
+  color: #a45b20;
+}
+
+.privacy-audit-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 14px;
+}
+
+.privacy-footnote {
+  margin-top: 14px;
+}
+
+.integration-field {
+  display: grid;
+  max-width: 360px;
+  gap: 7px;
+  margin-top: 18px;
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.integration-field input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  background: var(--color-surface, #fff);
+  color: var(--color-ink);
+  font: inherit;
+}
+
+.integration-field input[aria-invalid='true'] {
+  border-color: #b94b43;
+}
+
+.integration-field-help {
+  margin: 7px 0 0;
+  color: var(--color-muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.integration-code {
+  overflow-x: auto;
+  margin: 16px 0 0;
+  padding: 18px;
+  border-radius: 12px;
+  background: #17251f;
+  color: #e4f0e9;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.integration-code code,
+.integration-steps code {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+.integration-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 13px;
+  color: var(--color-green-dark);
+  font-size: 11px;
+}
+
+.integration-copy-button {
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--color-green-dark);
+  color: white;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.integration-steps {
+  display: grid;
+  gap: 14px;
+  margin: 16px 0 0;
+  padding-left: 20px;
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.integration-steps strong {
+  color: var(--color-ink);
+}
+
+.integration-custom-event {
+  margin: 16px 0 0;
+  color: var(--color-muted);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.integration-custom-event code {
+  color: var(--color-ink);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+.integration-privacy-note {
+  display: grid;
+  gap: 5px;
+  padding: 15px 18px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-green-soft);
+  color: var(--color-ink);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.integration-privacy-note span {
+  color: var(--color-muted);
+}
+
+@media (max-width: 760px) {
+  .privacy-summary-grid,
+  .privacy-event-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .privacy-summary-grid,
+  .privacy-rules-grid,
+  .privacy-event-list,
+  .privacy-audit-grid {
+    grid-template-columns: 1fr;
+  }
+}
