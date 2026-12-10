@@ -231,6 +231,12 @@ M2 — Traffic & Behavior Analytics
   - Limits JSON payloads to 8 KB; oversized payloads receive HTTP 413 without exposing their contents.
   - The SDK now sends only the allowed event types. Updated the API documentation and backend README.
   - Backend tests, lint, and build passed.
+  
+- **M3-P1-03 — Collector Security** (P1) — implemented locally on `feature/collector-security`.
+  - Added an in-process limit of 120 event requests per minute per client IP and a standardized `429 RATE_LIMIT_EXCEEDED` response.
+  - Kept CORS restricted to the local dashboard and demo origins, retained the 8 KB JSON limit, and added a standardized response for malformed JSON.
+  - Confirmed the collector checks that `websiteId` exists; documented that this and CORS are not event authentication.
+  - Updated OpenAPI and backend setup notes; added rate limit, CORS, and malformed JSON tests. Tests have not been run.
 
 ## Next Tasks
 

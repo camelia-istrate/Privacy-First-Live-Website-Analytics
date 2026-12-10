@@ -34,4 +34,23 @@ describe('API', () => {
       },
     })
   })
+
+  it('allows only the configured local browser origins through CORS', async () => {
+    const allowed = await request(app)
+      .options('/api/events')
+      .set('Origin', 'http://localhost:5174')
+      .set('Access-Control-Request-Method', 'POST')
+      .set('Access-Control-Request-Headers', 'content-type')
+
+    expect(allowed.headers['access-control-allow-origin']).toBe(
+      'http://localhost:5174',
+    )
+
+    const blocked = await request(app)
+      .options('/api/events')
+      .set('Origin', 'https://untrusted.example')
+      .set('Access-Control-Request-Method', 'POST')
+
+    expect(blocked.headers['access-control-allow-origin']).toBeUndefined()
+  })
 })

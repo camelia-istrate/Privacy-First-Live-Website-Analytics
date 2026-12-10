@@ -77,6 +77,14 @@ Evenimentele sunt trimise către `POST /api/events`. Un răspuns HTTP `201` indi
 
 Collector-ul acceptă numai câmpurile definite în schema evenimentului și respinge payload-uri JSON mai mari de 8 KB cu HTTP `413`. Rutele care conțin adrese de email sau numere de telefon, inclusiv în formă percent-encoded, sunt respinse; referrer-ul este limitat la hostname și normalizat la litere mici. Payload-urile respinse nu sunt incluse în răspunsurile API sau în logurile aplicației.
 
+## Protecția endpointului de colectare
+
+`POST /api/events` acceptă maximum 120 de request-uri pe minut pentru adresa IP observată de backend. Request-urile care depășesc limita primesc HTTP `429` și un răspuns JSON standard cu codul `RATE_LIMIT_EXCEEDED`; preflight-urile CORS nu sunt numărate. Limita este păstrată în memoria procesului backend și este potrivită pentru demonstrația locală cu o singură instanță.
+
+CORS permite origin-urile locale `http://localhost:5173` și `http://localhost:5174`, necesare dashboard-ului și magazinului demonstrativ. Această configurare controlează accesul browserelor, dar nu autentifică request-uri trimise de alte tipuri de clienți. Validarea `websiteId` confirmă că website-ul există în baza de date; nici aceasta, nici CORS nu reprezintă autentificare completă a evenimentelor.
+
+Body-urile JSON sunt limitate la 8 KB. Payload-urile prea mari primesc `413 PAYLOAD_TOO_LARGE`, iar JSON-ul malformat primește `400 INVALID_JSON`; răspunsurile nu includ conținutul request-ului.
+
 ## Cerințe
 
 - Node.js 24.15 sau o versiune mai nouă din seria 24.x LTS, pentru dezvoltare locală
