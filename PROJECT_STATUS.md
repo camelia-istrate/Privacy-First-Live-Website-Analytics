@@ -224,6 +224,14 @@ M2 — Traffic & Behavior Analytics
   - Connected the store tracking wrapper to the real SDK and verified that checkout still works when tracking is unavailable.
   - In a local test with the real SDK and PostgreSQL, 12 of 14 events were persisted. Two valid events at the start of a new session received `409 DUPLICATE_EVENT`.
 
+## Milestone 3
+- **M3-P1-01 — Privacy Validation Review** (P1) — implemented locally on `feature/privacy-hardening`.
+  - Strengthened path validation to reject email addresses and phone numbers, including percent-encoded values; malformed encoding is also rejected.
+  - Validates referrer hostnames, rejects contact details, and normalizes hostnames to lowercase.
+  - Limits JSON payloads to 8 KB; oversized payloads receive HTTP 413 without exposing their contents.
+  - The SDK now sends only the allowed event types. Updated the API documentation and backend README.
+  - Backend tests, lint, and build passed.
+
 ## Next Tasks
 
 - **M2-P1-01 — Traffic Overview API** (P1).

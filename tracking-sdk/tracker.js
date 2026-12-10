@@ -3,6 +3,14 @@
 
   const SESSION_TIMEOUT_MS = 30 * 60 * 1000
   const SESSION_STORAGE_KEY = 'privacyAnalytics.session'
+  const ALLOWED_EVENT_TYPES = new Set([
+    'page_view',
+    'product_view',
+    'add_to_cart',
+    'remove_from_cart',
+    'checkout_started',
+    'purchase',
+  ])
 
   let memorySession = null
   let configuration
@@ -106,7 +114,7 @@
 
   function track(eventType) {
     try {
-      if (typeof eventType !== 'string' || eventType.length === 0) {
+      if (!ALLOWED_EVENT_TYPES.has(eventType)) {
         return
       }
 

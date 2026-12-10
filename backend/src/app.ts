@@ -15,7 +15,9 @@ app.use(
     origin: ['http://localhost:5173', 'http://localhost:5174'],
   }),
 )
-app.use(express.json())
+// Event payload fields have strict schema limits; keep the HTTP body limit
+// similarly small to avoid buffering oversized requests.
+app.use(express.json({ limit: '8kb' }))
 
 app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(openApiSpec))
 
@@ -48,6 +50,19 @@ app.use((_req, res) => {
 })
 
 const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
+  if (
+    typeof error === 'object' &&
+    error !== null &&
+    'type' in error &&
+    error.type === 'entity.too.large'
+  ) {
+    res.status(413).json({
+      success: false,
+      error: { code: 'PAYLOAD_TOO_LARGE', message: 'Request payload too large' },
+    })
+    return
+  }
+
   const status =
     typeof error === 'object' &&
     error !== null &&

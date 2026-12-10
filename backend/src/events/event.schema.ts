@@ -9,6 +9,27 @@ const eventTypes = [
   'purchase',
 ] as const
 
+function containsPersonalContactInfo(path: string) {
+  // URL.pathname can contain percent-encoded characters, so inspect its
+  // decoded form before allowing it to be stored or used in analytics.
+  const decodedPath = (() => {
+    try {
+      return decodeURIComponent(path)
+    } catch {
+      return null
+    }
+  })()
+
+  if (decodedPath === null) {
+    return true
+  }
+
+  return (
+    /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(decodedPath) ||
+    /(?:\+?\d[\d\s().-]{7,}\d)/.test(decodedPath)
+  )
+}
+
 const pathSchema = z
   .string()
   .min(1)
@@ -17,12 +38,10 @@ const pathSchema = z
     message:
       'Path must be a relative route without query parameters or fragments',
   })
-  .refine(
-    (path) =>
-      !/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(path) &&
-      !/(?:\+?\d[\d\s().-]{7,}\d)/.test(path),
-    { message: 'Path must not contain an email address or phone number' },
-  )
+  .refine((path) => !containsPersonalContactInfo(path), {
+    message:
+      'Path must not contain an email address, phone number, or malformed encoding',
+  })
 
 const referrerDomainSchema = z
   .string()
@@ -32,6 +51,11 @@ const referrerDomainSchema = z
     { message: 'Expected a domain name, not a full URL' },
   )
   .nullable()
+  .refine(
+    (domain) => domain === null || !containsPersonalContactInfo(domain),
+    { message: 'Referrer domain must not contain personal contact details' },
+  )
+  .transform((domain) => domain?.toLowerCase() ?? null)
 
 export const eventSchema = z.strictObject({
   eventId: z.uuid(),

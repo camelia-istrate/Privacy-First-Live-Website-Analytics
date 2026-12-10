@@ -75,6 +75,25 @@ describe('POST /api/events', () => {
     })
   })
 
+  it('rejects request bodies larger than the configured limit without echoing content', async () => {
+    const sensitiveValue = 'person@example.com'
+    const response = await request(app)
+      .post('/api/events')
+      .set('Content-Type', 'application/json')
+      .send(JSON.stringify({ value: sensitiveValue.repeat(600) }))
+
+    expect(response.status).toBe(413)
+    expect(response.body).toEqual({
+      success: false,
+      error: {
+        code: 'PAYLOAD_TOO_LARGE',
+        message: 'Request payload too large',
+      },
+    })
+    expect(response.text).not.toContain(sensitiveValue)
+    expect(mocks.collectEvent).not.toHaveBeenCalled()
+  })
+
   it('returns 404 when the website does not exist', async () => {
     mocks.collectEvent.mockRejectedValue(new mocks.UnknownWebsiteError())
 

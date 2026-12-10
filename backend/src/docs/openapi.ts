@@ -588,6 +588,8 @@ const openApiSpec = {
       post: {
         tags: ['Events'],
         summary: 'Collect an analytics event',
+        description:
+          'Accepts only the documented event fields. The JSON request body is limited to 8 KB; oversized payloads are rejected without returning their contents.',
         operationId: 'collectEvent',
         requestBody: {
           required: true,
@@ -628,6 +630,14 @@ const openApiSpec = {
           },
           '409': {
             description: 'Duplicate event or session website conflict',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/ErrorResponse' },
+              },
+            },
+          },
+          '413': {
+            description: 'Request body exceeds the 8 KB limit',
             content: {
               'application/json': {
                 schema: { $ref: '#/components/schemas/ErrorResponse' },
@@ -721,6 +731,7 @@ const openApiSpec = {
             nullable: true,
             maxLength: 253,
             example: 'google.com',
+            description: 'Hostname only; normalized to lowercase.',
           },
           timestamp: {
             type: 'string',
