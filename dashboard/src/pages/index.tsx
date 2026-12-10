@@ -1,4 +1,8 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
+import {
+  getNavigationPaths,
+  type NavigationPath,
+} from '../features/navigation/navigationApi'
 import {
   EmptyState,
   ErrorState,
@@ -16,10 +20,12 @@ import type {
   TopPage,
 } from '../features/traffic/trafficApi'
 import {
+  getFilters,
   useTrafficOverview,
   type TrafficPeriod,
 } from '../features/traffic/useTrafficOverview'
 import '../features/traffic/traffic.css'
+import '../features/navigation/navigation.css'
 
 function PageHeading({
   eyebrow,
@@ -283,12 +289,89 @@ export function TrafficSourcesPage() {
 }
 
 export function NavigationPathsPage() {
+  const [period, setPeriod] = useState<TrafficPeriod>('7d')
+  const [retryCount, setRetryCount] = useState(0)
+  const [result, setResult] = useState<{
+    period: TrafficPeriod
+    retryCount: number
+    paths: NavigationPath[] | null
+  }>()
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    void getNavigationPaths(getFilters(period), controller.signal).then(
+      ({ paths }) => {
+        if (!controller.signal.aborted) setResult({ period, retryCount, paths })
+      },
+      () => {
+        if (!controller.signal.aborted)
+          setResult({ period, retryCount, paths: null })
+      },
+    )
+
+    return () => controller.abort()
+  }, [period, retryCount])
+
+  const current =
+    result?.period === period && result.retryCount === retryCount
+      ? result
+      : undefined
+
   return (
-    <PlaceholderPage
-      eyebrow="Behavior"
-      title="Navigation paths"
-      description="Explore the page journeys visitors take through your website."
-    />
+    <>
+      <PageHeading
+        eyebrow="Behavior"
+        title="Navigation paths"
+        description="See the most frequent page sequences and where each sequence ends."
+      >
+        <PeriodFilter
+          defaultValue={period}
+          onChange={(value) => setPeriod(value as TrafficPeriod)}
+        />
+      </PageHeading>
+
+      {!current ? (
+        <LoadingState label="Loading navigation paths" />
+      ) : !current.paths ? (
+        <ErrorState
+          message="Could not load navigation paths. Check the API connection and try again."
+          onRetry={() => setRetryCount((count) => count + 1)}
+        />
+      ) : current.paths.length === 0 ? (
+        <EmptyState
+          title="No navigation paths"
+          description="Try a different period or visit the demo website to generate activity."
+        />
+      ) : (
+        <section className="content-panel" aria-label="Most frequent paths">
+          <ul className="navigation-paths">
+            {current.paths.map(({ path, sessionCount, lastObservedPage }) => (
+              <li className="navigation-path" key={JSON.stringify(path)}>
+                <ol
+                  className="navigation-path-steps"
+                  aria-label="Pages in visit order"
+                >
+                  {path.map((page, index) => (
+                    <li key={index}>
+                      {index > 0 && <span aria-hidden="true">→</span>}
+                      <code>{page}</code>
+                    </li>
+                  ))}
+                </ol>
+                <strong>
+                  {sessionCount.toLocaleString()}{' '}
+                  {sessionCount === 1 ? 'session' : 'sessions'}
+                </strong>
+                <p>
+                  Last observed page <code>{lastObservedPage}</code>
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
   )
 }
 
