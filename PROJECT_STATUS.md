@@ -183,6 +183,12 @@ M2 — Traffic & Behavior Analytics
   - Connected the dashboard to the traffic overview and page views APIs for the selected period.
   - Added traffic statistic cards, a daily page views chart, and loading, error, and empty states.
   - Added dashboard tests for loading, displayed data, period changes, retry, and empty results. All 5 dashboard tests pass; the dashboard build passes.
+
+- **M2-P1-06 — Top Pages & Traffic Sources UI** (P1) — implemented locally on `feature/traffic-sources-ui`.
+  - Connected the Top Pages and Traffic Sources pages to the `/api/analytics/pages` and `/api/analytics/referrers` endpoints, using the shared period filters.
+  - Added a popular pages table and a traffic sources distribution chart, with loading, error, and empty states.
+  - Added tests for displayed data, loading and empty states, period changes, and retry behavior. All 11 dashboard tests pass.
+  - The dashboard build passes.
   
 ## Merged Changes Pending Integration Verification
 

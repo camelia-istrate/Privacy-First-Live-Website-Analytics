@@ -13,7 +13,7 @@ type TrafficData = {
   pageViewsOverTime: PageViewPoint[]
 }
 
-function getFilters(period: TrafficPeriod) {
+export function getFilters(period: TrafficPeriod) {
   const to = new Date()
   const durationMs = {
     '24h': 24 * 60 * 60 * 1000,
