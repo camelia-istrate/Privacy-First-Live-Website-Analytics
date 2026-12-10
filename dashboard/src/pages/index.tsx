@@ -1,5 +1,16 @@
-import type { ReactNode } from 'react'
-import { EmptyState, PeriodFilter, StatCard } from '../shared/components'
+import { useState, type ReactNode } from 'react'
+import {
+  EmptyState,
+  ErrorState,
+  LoadingState,
+  PeriodFilter,
+  StatCard,
+} from '../shared/components'
+import PageViewsChart from '../features/traffic/PageViewsChart'
+import {
+  useTrafficOverview,
+  type TrafficPeriod,
+} from '../features/traffic/useTrafficOverview'
 
 function PageHeading({
   eyebrow,
@@ -46,6 +57,15 @@ function PlaceholderPage({
 }
 
 export function TrafficOverviewPage() {
+  const [period, setPeriod] = useState<TrafficPeriod>('7d')
+  const { data, loading, error, retry } = useTrafficOverview(period)
+
+  const pageViews = data?.overview.pageViews ?? 0
+  const sessions = data?.overview.sessions ?? 0
+  const viewsPerSession =
+    sessions === 0 ? 0 : Number((pageViews / sessions).toFixed(2))
+  const hasActivity = pageViews > 0 || sessions > 0
+
   return (
     <>
       <PageHeading
@@ -53,62 +73,140 @@ export function TrafficOverviewPage() {
         title="Traffic overview"
         description="A clear view of visitor activity, built around privacy-first analytics."
       >
-        <PeriodFilter />
+        <PeriodFilter
+          defaultValue={period}
+          onChange={(value) => setPeriod(value as TrafficPeriod)}
+        />
       </PageHeading>
 
-      <section className="stat-grid" aria-label="Key traffic statistics">
-        <StatCard label="Total visitors" value="—" note="No data available yet" icon="01" />
-        <StatCard label="Page views" value="—" note="No data available yet" icon="02" />
-        <StatCard label="Average session" value="—" note="No data available yet" icon="03" />
-      </section>
+      {loading ? (
+        <LoadingState label="Loading traffic analytics" />
+      ) : error ? (
+        <ErrorState message={error} onRetry={retry} />
+      ) : (
+        <>
+          <section className="stat-grid" aria-label="Key traffic statistics">
+            <StatCard
+              label="Page views"
+              value={pageViews.toLocaleString()}
+              note="In the selected period"
+              icon="PV"
+            />
+            <StatCard
+              label="Sessions"
+              value={sessions.toLocaleString()}
+              note="Sessions started in this period"
+              icon="SE"
+            />
+            <StatCard
+              label="Page views per session"
+              value={viewsPerSession.toLocaleString()}
+              note="Average page views in each session"
+              icon="AV"
+            />
+          </section>
 
-      <section className="content-panel" aria-labelledby="activity-heading">
-        <div className="content-panel-heading">
-          <div>
-            <h2 id="activity-heading">Visitor activity</h2>
-            <p>Traffic over the selected period</p>
-          </div>
-          <span className="panel-tag">Coming soon</span>
-        </div>
-        <EmptyState
-          title="Your traffic story starts here"
-          description="Once your website sends events, this space will show visitor activity over time."
-          icon="↗"
-          compact
-        />
-      </section>
+          <section className="content-panel" aria-labelledby="activity-heading">
+            <div className="content-panel-heading">
+              <div>
+                <h2 id="activity-heading">Visitor activity</h2>
+                <p>Daily page views in the selected period</p>
+              </div>
+            </div>
+
+            {hasActivity && (data?.pageViewsOverTime.length ?? 0) > 0 ? (
+              <PageViewsChart data={data?.pageViewsOverTime ?? []} />
+            ) : (
+              <EmptyState
+                title="No traffic in this period"
+                description="Page views and sessions will appear here after your website sends events."
+                icon="PV"
+                compact
+              />
+            )}
+          </section>
+        </>
+      )}
     </>
   )
 }
 
 export function TopPagesPage() {
-  return <PlaceholderPage eyebrow="Content" title="Top pages" description="See which pages attract the most visitor attention." />
+  return (
+    <PlaceholderPage
+      eyebrow="Content"
+      title="Top pages"
+      description="See which pages attract the most visitor attention."
+    />
+  )
 }
 
 export function TrafficSourcesPage() {
-  return <PlaceholderPage eyebrow="Acquisition" title="Traffic sources" description="Understand where visits to your website come from." />
+  return (
+    <PlaceholderPage
+      eyebrow="Acquisition"
+      title="Traffic sources"
+      description="Understand where visits to your website come from."
+    />
+  )
 }
 
 export function NavigationPathsPage() {
-  return <PlaceholderPage eyebrow="Behavior" title="Navigation paths" description="Explore the page journeys visitors take through your website." />
+  return (
+    <PlaceholderPage
+      eyebrow="Behavior"
+      title="Navigation paths"
+      description="Explore the page journeys visitors take through your website."
+    />
+  )
 }
 
 export function ConversionFunnelsPage() {
-  return <PlaceholderPage eyebrow="Behavior" title="Conversion funnels" description="See how visitors move through important steps on your website." />
+  return (
+    <PlaceholderPage
+      eyebrow="Behavior"
+      title="Conversion funnels"
+      description="See how visitors move through important steps on your website."
+    />
+  )
 }
 
 export function LiveActivityPage() {
-  return <PlaceholderPage eyebrow="Real time" title="Live activity" description="Follow recent visitor activity as it happens." />
+  return (
+    <PlaceholderPage
+      eyebrow="Real time"
+      title="Live activity"
+      description="Follow recent visitor activity as it happens."
+    />
+  )
 }
 
 export function PrivacyCenterPage() {
-  return <PlaceholderPage eyebrow="Workspace" title="Privacy center" description="Review the privacy choices and data practices for your analytics setup." />
+  return (
+    <PlaceholderPage
+      eyebrow="Workspace"
+      title="Privacy center"
+      description="Review the privacy choices and data practices for your analytics setup."
+    />
+  )
 }
 
 export function WebsiteIntegrationPage() {
-  return <PlaceholderPage eyebrow="Workspace" title="Website integration" description="Find the information needed to connect a website to analytics." />
+  return (
+    <PlaceholderPage
+      eyebrow="Workspace"
+      title="Website integration"
+      description="Find the information needed to connect a website to analytics."
+    />
+  )
 }
 
 export function NotFoundPage() {
-  return <PlaceholderPage eyebrow="Page not found" title="We couldn't find that page" description="The address may be incorrect, or the page may have moved." />
+  return (
+    <PlaceholderPage
+      eyebrow="Page not found"
+      title="We couldn't find that page"
+      description="The address may be incorrect, or the page may have moved."
+    />
+  )
 }

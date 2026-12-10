@@ -178,6 +178,11 @@ M2 — Traffic & Behavior Analytics
   - Groups sessions by referrer domain, labels null domains as `Direct / Unknown`, and returns session counts with percentages.
   - Documented the endpoint in OpenAPI and the backend README.
   - Added service and route tests. All 85 backend tests pass.
+
+- **M2-P1-05 — Traffic Overview UI** (P1) — implemented locally on `feature/traffic-dashboard`.
+  - Connected the dashboard to the traffic overview and page views APIs for the selected period.
+  - Added traffic statistic cards, a daily page views chart, and loading, error, and empty states.
+  - Added dashboard tests for loading, displayed data, period changes, retry, and empty results. All 5 dashboard tests pass; the dashboard build passes.
   
 ## Merged Changes Pending Integration Verification
 
