@@ -7,10 +7,19 @@ import {
   StatCard,
 } from '../shared/components'
 import PageViewsChart from '../features/traffic/PageViewsChart'
+import TrafficSourcesChart from '../features/traffic/TrafficSourcesChart'
+import {
+  useTrafficBreakdown,
+} from '../features/traffic/useTrafficBreakdown'
+import type {
+  ReferrerSource,
+  TopPage,
+} from '../features/traffic/trafficApi'
 import {
   useTrafficOverview,
   type TrafficPeriod,
 } from '../features/traffic/useTrafficOverview'
+import '../features/traffic/traffic.css'
 
 function PageHeading({
   eyebrow,
@@ -132,22 +141,144 @@ export function TrafficOverviewPage() {
 }
 
 export function TopPagesPage() {
+  const [period, setPeriod] = useState<TrafficPeriod>('7d')
+  const { data, loading, error, retry } = useTrafficBreakdown(period, 'pages')
+  const pages = (data ?? []) as TopPage[]
+
   return (
-    <PlaceholderPage
-      eyebrow="Content"
-      title="Top pages"
-      description="See which pages attract the most visitor attention."
-    />
+    <>
+      <PageHeading
+        eyebrow="Content"
+        title="Top pages"
+        description="See which pages attract the most visitor attention."
+      >
+        <PeriodFilter
+          defaultValue={period}
+          onChange={(value) => setPeriod(value as TrafficPeriod)}
+        />
+      </PageHeading>
+
+      {loading ? (
+        <LoadingState label="Loading top pages" />
+      ) : error ? (
+        <ErrorState message={error} onRetry={retry} />
+      ) : pages.length === 0 ? (
+        <EmptyState
+          title="No page views in this period"
+          description="Popular pages will appear here after your website sends page view events."
+          icon="TP"
+        />
+      ) : (
+        <section className="content-panel" aria-labelledby="top-pages-heading">
+          <div className="content-panel-heading">
+            <div>
+              <h2 id="top-pages-heading">Most viewed pages</h2>
+              <p>Page views in the selected period</p>
+            </div>
+          </div>
+
+          <div className="analytics-table-wrap">
+            <table className="analytics-table">
+              <thead>
+                <tr>
+                  <th scope="col">Page</th>
+                  <th scope="col">Page views</th>
+                </tr>
+              </thead>
+              <tbody>
+                {pages.map((page, index) => (
+                  <tr key={page.path}>
+                    <td>
+                      <span className="table-rank">{index + 1}</span>
+                      <code>{page.path}</code>
+                    </td>
+                    <td>{page.pageViews.toLocaleString()}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+    </>
   )
 }
 
 export function TrafficSourcesPage() {
+  const [period, setPeriod] = useState<TrafficPeriod>('7d')
+  const { data, loading, error, retry } = useTrafficBreakdown(
+    period,
+    'sources',
+  )
+  const sources = (data ?? []) as ReferrerSource[]
+
   return (
-    <PlaceholderPage
-      eyebrow="Acquisition"
-      title="Traffic sources"
-      description="Understand where visits to your website come from."
-    />
+    <>
+      <PageHeading
+        eyebrow="Acquisition"
+        title="Traffic sources"
+        description="Understand where visits to your website come from."
+      >
+        <PeriodFilter
+          defaultValue={period}
+          onChange={(value) => setPeriod(value as TrafficPeriod)}
+        />
+      </PageHeading>
+
+      {loading ? (
+        <LoadingState label="Loading traffic sources" />
+      ) : error ? (
+        <ErrorState message={error} onRetry={retry} />
+      ) : sources.length === 0 ? (
+        <EmptyState
+          title="No traffic sources in this period"
+          description="Traffic sources will appear here after sessions have been recorded."
+          icon="TS"
+        />
+      ) : (
+        <section
+          className="content-panel"
+          aria-labelledby="traffic-sources-heading"
+        >
+          <div className="content-panel-heading">
+            <div>
+              <h2 id="traffic-sources-heading">Sessions by source</h2>
+              <p>Share of sessions in the selected period</p>
+            </div>
+          </div>
+
+          <div className="sources-panel-content">
+            <TrafficSourcesChart data={sources} />
+            <ul className="source-list">
+              {sources.map((source, index) => (
+                <li key={source.source}>
+                  <span
+                    className="source-color"
+                    style={{
+                      backgroundColor: [
+                        '#147d63',
+                        '#63a68d',
+                        '#a8cbb9',
+                        '#d2e4d8',
+                        '#e6eee8',
+                      ][index % 5],
+                    }}
+                    aria-hidden="true"
+                  />
+                  <span className="source-name">{source.source}</span>
+                  <span className="source-sessions">
+                    {source.sessions.toLocaleString()}
+                  </span>
+                  <span className="source-percentage">
+                    {source.percentage}%
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+    </>
   )
 }
 
