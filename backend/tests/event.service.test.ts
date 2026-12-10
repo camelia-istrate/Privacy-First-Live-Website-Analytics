@@ -97,5 +97,6 @@ describe('collectEvent', () => {
       },
     })
     expect(result.id).toBe(validEvent.eventId)
+    expect(result.websiteId).toBe(validEvent.websiteId)
   })
 })

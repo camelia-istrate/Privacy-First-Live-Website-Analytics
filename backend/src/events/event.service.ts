@@ -37,7 +37,7 @@ export async function collectEvent(input: unknown) {
   const event: EventPayload = parsed.data
 
   try {
-    return await prisma.$transaction(async (tx) => {
+    const savedEvent = await prisma.$transaction(async (tx) => {
       const website = await tx.website.findUnique({
         where: { id: event.websiteId },
       })
@@ -58,6 +58,7 @@ export async function collectEvent(input: unknown) {
         },
       })
     })
+    return { ...savedEvent, websiteId: event.websiteId }
   } catch (error) {
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
