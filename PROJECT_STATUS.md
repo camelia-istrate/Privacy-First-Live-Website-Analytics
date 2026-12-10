@@ -260,8 +260,13 @@ M2 — Traffic & Behavior Analytics
   - Added `GET /api/analytics/live` with website-scoped `analytics_updated` notifications, 15-second heartbeats, and cleanup when clients disconnect.
   - Documented the SSE endpoint in Swagger and the backend README. All 109 backend tests, build, and lint passed.
 
+- **M3-P2-02 — Event Collector Integration** (P2) — merged into `develop` in PR #49.
+  - Publishes `analytics_updated` to subscribers of the validated website after the event transaction commits. SSE delivery failures leave the collector's successful response intact.
+  - Verified with PostgreSQL and two SSE connections that a valid event was stored and produced one notification for the matching site. Duplicate and invalid events produced none.
+  - All 111 backend tests, build, and lint passed.
+
 ## Next Tasks
 
 - **M2-C-01 — Analytics Integration** (P1 and P2) — verify the dashboard in the browser with real storefront events and compare the results with PostgreSQL.
-- **M3-P2-02 — Event Collector Integration** (P2) — publish SSE notifications after events are successfully stored.
+- **M3-P2-03 — Real-Time Statistics API** (P2).
 
