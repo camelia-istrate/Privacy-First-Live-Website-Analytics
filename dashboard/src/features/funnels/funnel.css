@@ -1,0 +1,27 @@
+.funnel-results {
+  display: grid;
+  gap: 16px;
+}
+
+.funnel-chart {
+  height: 240px;
+  min-width: 0;
+}
+
+.funnel-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.funnel-table th,
+.funnel-table td {
+  padding: 10px 6px;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+}
+
+.funnel-table td,
+.funnel-table thead th:not(:first-child) {
+  text-align: right;
+}
