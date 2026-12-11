@@ -281,7 +281,12 @@ M2 — Traffic & Behavior Analytics
   - Closes the stream on unmount or website change. Documented usage in the dashboard README.
   - All 23 dashboard tests passed, including three tests with a simulated `EventSource`. Build and lint passed.
 
+- **M3-P2-05 — Live Activity UI** (P2) — merged into `develop` in PR #53.
+  - Added the Live Activity page with active sessions, total events, a per-minute chart, recent events, and SSE connection status.
+  - Refreshes statistics on SSE updates, after reconnection, and every 15 seconds to keep the five-minute window current.
+  - Verified in Edge with Compose that adding a product to the bag updates Live Activity without a page reload. All 25 dashboard tests, build, and lint passed.
+
 ## Next Tasks
 
 - **M2-C-01 — Analytics Integration** (P1 and P2) — verify the dashboard in the browser with real storefront events and compare the results with PostgreSQL.
-- **M3-P2-05 — Live Activity UI** (P2).
+- **M3-P2-06 — Live Behavior Dashboard Integration** (P2).
