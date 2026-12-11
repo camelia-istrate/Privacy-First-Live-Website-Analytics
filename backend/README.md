@@ -19,6 +19,11 @@ Backendul folosește Node.js, Express, TypeScript, Prisma și PostgreSQL.
 | GET    | `http://localhost:3000/api/privacy/audit`       | Returnează contoarele agregate ale collector-ului |
 | GET    | `http://localhost:3000/api/websites`             | Returnează website-urile înregistrate |
 | POST   | `http://localhost:3000/api/websites`             | Înregistrează un website |
+| GET    | `http://localhost:3000/api/funnels?websiteId=demo-store` | Listează funnel-urile configurate |
+| POST   | `http://localhost:3000/api/funnels`              | Creează un funnel configurabil |
+| PUT    | `http://localhost:3000/api/funnels/{funnelId}`   | Înlocuiește configurația unui funnel |
+| DELETE | `http://localhost:3000/api/funnels/{funnelId}?websiteId=demo-store` | Șterge configurația unui funnel |
+| GET    | `http://localhost:3000/api/analytics/funnels/{funnelId}?websiteId=demo-store` | Calculează rezultatele funnel-ului |
 
 Specificația OpenAPI este în `backend/src/docs/openapi.ts`. Scriptul `/tracker.js` este servit separat de backend.
 
@@ -29,6 +34,22 @@ Specificația OpenAPI este în `backend/src/docs/openapi.ts`. Scriptul `/tracker
 ```powershell
 Invoke-RestMethod 'http://localhost:3000/api/websites' | ConvertTo-Json -Depth 5
 Invoke-RestMethod 'http://localhost:3000/api/websites' -Method Post -ContentType 'application/json' -Body '{"name":"Example Shop","domain":"shop.example.com"}' | ConvertTo-Json -Depth 5
+```
+
+## Custom funnels
+
+Custom funnels are stored per website. Create a funnel with two to ten ordered event steps. The supported event types are `page_view`, `product_view`, `add_to_cart`, `remove_from_cart`, `checkout_started`, and `purchase`.
+
+```powershell
+$funnel = Invoke-RestMethod 'http://localhost:3000/api/funnels' -Method Post -ContentType 'application/json' -Body '{"websiteId":"demo-store","name":"Product purchase","steps":[{"eventType":"product_view"},{"eventType":"add_to_cart"},{"eventType":"purchase"}]}'
+$funnel | ConvertTo-Json -Depth 5
+```
+
+Use the returned funnel ID to update or delete that configuration. Listing, deleting, and calculating results require the matching `websiteId`. Results include sessions reaching each ordered step, each step's drop-off rate, and the overall conversion rate. The period filters `from` and `to` use ISO date-time values and default to the last seven days.
+
+```powershell
+$funnelId = $funnel.data.id
+Invoke-RestMethod "http://localhost:3000/api/analytics/funnels/$funnelId`?websiteId=demo-store" | ConvertTo-Json -Depth 5
 ```
 
 ## Privacy status și audit

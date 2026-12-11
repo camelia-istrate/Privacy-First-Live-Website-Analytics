@@ -4,7 +4,9 @@ import swaggerUi from 'swagger-ui-express'
 import openApiSpec from './docs/openapi.js'
 import createEventRoutes from './events/event.routes.js'
 import navigationRoutes from './navigation/navigation.routes.js'
-import funnelRoutes from './funnels/funnel.routes.js'
+import funnelRoutes, {
+  funnelConfigurationRoutes,
+} from './funnels/funnel.routes.js'
 import path from 'node:path'
 import trafficRoutes from './traffic/traffic.routes.js'
 import realtimeRoutes from './realtime/realtime.routes.js'
@@ -22,7 +24,7 @@ const app = express()
 app.use(
   cors({
     origin: ['http://localhost:5173', 'http://localhost:5174'],
-    methods: ['GET', 'POST'],
+    methods: ['GET', 'POST', 'PUT', 'DELETE'],
     allowedHeaders: ['Content-Type'],
   }),
 )
@@ -55,6 +57,7 @@ app.get('/tracker.js', (_req, res, next) => {
 app.use('/api/events', createEventRoutes(publishAnalyticsUpdated))
 app.use('/api/analytics', navigationRoutes)
 app.use('/api/analytics', funnelRoutes)
+app.use('/api/funnels', funnelConfigurationRoutes)
 app.use('/api/analytics', trafficRoutes)
 app.use('/api/analytics', realtimeRoutes)
 app.use('/api/privacy', privacyRoutes)

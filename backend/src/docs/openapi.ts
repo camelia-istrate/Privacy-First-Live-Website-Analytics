@@ -32,8 +32,220 @@ const openApiSpec = {
       name: 'Websites',
       description: 'Register and list monitored websites',
     },
+    {
+      name: 'Funnels',
+      description: 'Configure and calculate website-specific conversion funnels',
+    },
   ],
   paths: {
+    '/api/funnels': {
+      get: {
+        tags: ['Funnels'],
+        summary: 'List funnels for a website',
+        operationId: 'listFunnels',
+        parameters: [
+          {
+            name: 'websiteId',
+            in: 'query',
+            required: true,
+            schema: { type: 'string', maxLength: 64, pattern: '^[a-zA-Z0-9-]+$' },
+          },
+        ],
+        responses: {
+          '200': {
+            description: 'Configured funnels',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/FunnelsResponse' },
+              },
+            },
+          },
+          '400': {
+            description: 'Invalid website filter',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/ErrorResponse' },
+              },
+            },
+          },
+        },
+      },
+      post: {
+        tags: ['Funnels'],
+        summary: 'Create a configured funnel',
+        operationId: 'createFunnel',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: { $ref: '#/components/schemas/SaveFunnelRequest' },
+            },
+          },
+        },
+        responses: {
+          '201': {
+            description: 'Funnel created',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/FunnelResponse' },
+              },
+            },
+          },
+          '400': {
+            description: 'Invalid funnel configuration',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/ErrorResponse' },
+              },
+            },
+          },
+          '404': {
+            description: 'Website not found',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/ErrorResponse' },
+              },
+            },
+          },
+        },
+      },
+    },
+    '/api/funnels/{funnelId}': {
+      put: {
+        tags: ['Funnels'],
+        summary: 'Replace a funnel configuration',
+        operationId: 'updateFunnel',
+        parameters: [
+          {
+            name: 'funnelId',
+            in: 'path',
+            required: true,
+            schema: { type: 'string', format: 'uuid' },
+          },
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: { $ref: '#/components/schemas/SaveFunnelRequest' },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'Funnel updated',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/FunnelResponse' },
+              },
+            },
+          },
+          '400': {
+            description: 'Invalid funnel configuration',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/ErrorResponse' },
+              },
+            },
+          },
+          '404': {
+            description: 'Funnel not found for the specified website',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/ErrorResponse' },
+              },
+            },
+          },
+        },
+      },
+      delete: {
+        tags: ['Funnels'],
+        summary: 'Delete a funnel configuration',
+        operationId: 'deleteFunnel',
+        parameters: [
+          {
+            name: 'funnelId',
+            in: 'path',
+            required: true,
+            schema: { type: 'string', format: 'uuid' },
+          },
+          {
+            name: 'websiteId',
+            in: 'query',
+            required: true,
+            schema: { type: 'string', maxLength: 64, pattern: '^[a-zA-Z0-9-]+$' },
+          },
+        ],
+        responses: {
+          '200': { description: 'Funnel deleted' },
+          '400': {
+            description: 'Invalid funnel filter',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/ErrorResponse' },
+              },
+            },
+          },
+          '404': {
+            description: 'Funnel not found for the specified website',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/ErrorResponse' },
+              },
+            },
+          },
+        },
+      },
+    },
+    '/api/analytics/funnels/{funnelId}': {
+      get: {
+        tags: ['Analytics'],
+        summary: 'Calculate a configured funnel',
+        operationId: 'getConfiguredFunnelResults',
+        parameters: [
+          {
+            name: 'funnelId',
+            in: 'path',
+            required: true,
+            schema: { type: 'string', format: 'uuid' },
+          },
+          {
+            name: 'websiteId',
+            in: 'query',
+            required: true,
+            schema: { type: 'string', maxLength: 64, pattern: '^[a-zA-Z0-9-]+$' },
+          },
+          { name: 'from', in: 'query', schema: { type: 'string', format: 'date-time' } },
+          { name: 'to', in: 'query', schema: { type: 'string', format: 'date-time' } },
+        ],
+        responses: {
+          '200': {
+            description: 'Configured funnel results for the selected period',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/ConfiguredFunnelResultsResponse' },
+              },
+            },
+          },
+          '400': {
+            description: 'Invalid funnel filters',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/ErrorResponse' },
+              },
+            },
+          },
+          '404': {
+            description: 'Funnel not found for the specified website',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/ErrorResponse' },
+              },
+            },
+          },
+        },
+      },
+    },
     '/api/websites': {
       get: {
         tags: ['Websites'],
@@ -1040,6 +1252,112 @@ const openApiSpec = {
   },
   components: {
     schemas: {
+      SaveFunnelRequest: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['websiteId', 'name', 'steps'],
+        properties: {
+          websiteId: { type: 'string', minLength: 1, maxLength: 64 },
+          name: { type: 'string', minLength: 1, maxLength: 100 },
+          steps: {
+            type: 'array',
+            minItems: 2,
+            maxItems: 10,
+            items: { $ref: '#/components/schemas/FunnelStepInput' },
+          },
+        },
+      },
+      FunnelStepInput: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['eventType'],
+        properties: {
+          eventType: {
+            type: 'string',
+            enum: [
+              'page_view',
+              'product_view',
+              'add_to_cart',
+              'remove_from_cart',
+              'checkout_started',
+              'purchase',
+            ],
+          },
+        },
+      },
+      Funnel: {
+        type: 'object',
+        required: ['id', 'websiteId', 'name', 'createdAt', 'steps'],
+        properties: {
+          id: { type: 'string', format: 'uuid' },
+          websiteId: { type: 'string' },
+          name: { type: 'string' },
+          createdAt: { type: 'string', format: 'date-time' },
+          steps: {
+            type: 'array',
+            items: {
+              allOf: [
+                { $ref: '#/components/schemas/FunnelStepInput' },
+                {
+                  type: 'object',
+                  required: ['position'],
+                  properties: { position: { type: 'integer', minimum: 0 } },
+                },
+              ],
+            },
+          },
+        },
+      },
+      FunnelResponse: {
+        type: 'object',
+        required: ['success', 'data'],
+        properties: {
+          success: { type: 'boolean', enum: [true] },
+          data: { $ref: '#/components/schemas/Funnel' },
+        },
+      },
+      FunnelsResponse: {
+        type: 'object',
+        required: ['success', 'data'],
+        properties: {
+          success: { type: 'boolean', enum: [true] },
+          data: { type: 'array', items: { $ref: '#/components/schemas/Funnel' } },
+        },
+      },
+      ConfiguredFunnelResultsResponse: {
+        type: 'object',
+        required: ['success', 'data'],
+        properties: {
+          success: { type: 'boolean', enum: [true] },
+          data: {
+            type: 'object',
+            required: ['id', 'websiteId', 'name', 'steps', 'conversionRate'],
+            properties: {
+              id: { type: 'string', format: 'uuid' },
+              websiteId: { type: 'string' },
+              name: { type: 'string' },
+              steps: {
+                type: 'array',
+                items: {
+                  allOf: [
+                    { $ref: '#/components/schemas/FunnelStepInput' },
+                    {
+                      type: 'object',
+                      required: ['position', 'sessions', 'dropOffRate'],
+                      properties: {
+                        position: { type: 'integer', minimum: 0 },
+                        sessions: { type: 'integer', minimum: 0 },
+                        dropOffRate: { type: 'number', nullable: true },
+                      },
+                    },
+                  ],
+                },
+              },
+              conversionRate: { type: 'number', nullable: true },
+            },
+          },
+        },
+      },
       CreateWebsiteRequest: {
         type: 'object',
         additionalProperties: false,

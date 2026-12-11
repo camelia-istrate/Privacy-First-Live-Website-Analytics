@@ -22,6 +22,27 @@ model Website {
   domain    String
   createdAt DateTime  @default(now())
   sessions  Session[]
+  funnels   Funnel[]
+}
+
+model Funnel {
+  id        String       @id @default(uuid()) @db.Uuid
+  websiteId String
+  name      String       @db.VarChar(100)
+  createdAt DateTime     @default(now())
+  website   Website      @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  steps     FunnelStep[]
+
+  @@index([websiteId, createdAt])
+}
+
+model FunnelStep {
+  funnelId  String    @db.Uuid
+  position  Int
+  eventType EventType
+  funnel    Funnel    @relation(fields: [funnelId], references: [id], onDelete: Cascade)
+
+  @@id([funnelId, position])
 }
 
 model Session {
