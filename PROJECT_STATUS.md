@@ -276,7 +276,12 @@ M2 — Traffic & Behavior Analytics
   - Returns up to ten recent events with their type, path, and server receipt time. The response omits session and event IDs.
   - Documented the endpoint in Swagger and the backend README. All 115 backend tests, build, and lint passed. Verified time boundaries, ordering, and grouping against PostgreSQL.
 
+- **M3-P2-04 — Shared SSE Frontend Client** (P2) — merged into `develop` in PR #52.
+  - Added the shared `useAnalyticsStream` hook with website-scoped updates, connection states, and a refresh signal after native reconnection.
+  - Closes the stream on unmount or website change. Documented usage in the dashboard README.
+  - All 23 dashboard tests passed, including three tests with a simulated `EventSource`. Build and lint passed.
+
 ## Next Tasks
 
 - **M2-C-01 — Analytics Integration** (P1 and P2) — verify the dashboard in the browser with real storefront events and compare the results with PostgreSQL.
-- **M3-P2-04 — Shared SSE Frontend Client** (P2).
+- **M3-P2-05 — Live Activity UI** (P2).
