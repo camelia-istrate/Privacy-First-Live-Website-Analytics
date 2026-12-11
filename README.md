@@ -271,6 +271,78 @@ The `down -v` command permanently deletes the local database data.
 
 If you use Docker Compose instead of Podman Compose, replace `podman compose` with `docker compose` in these commands. Docker users do not need to start a Podman machine.
 
+### Run locally with separate processes
+
+Use this workflow when running the backend, dashboard, and demo website directly with Node.js instead of in containers. Open separate PowerShell terminals for the database and each application process.
+
+#### First-time setup
+
+Start PostgreSQL from the repository root:
+
+```powershell
+podman machine start
+podman compose up -d postgres
+```
+
+If `podman compose` cannot start its Compose provider on Windows, use the direct provider command instead:
+
+```powershell
+docker-compose up -d postgres
+```
+
+Install dependencies and configure the backend from `backend/`:
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+npm.cmd ci
+npm.cmd run db:migrate
+npm.cmd run db:generate
+npm.cmd run db:seed
+```
+
+Keep an existing `.env` file; its `DATABASE_URL` must connect to PostgreSQL on `localhost:5432` for this local workflow.
+
+Install dashboard dependencies and create its local environment file from `dashboard/`:
+
+```powershell
+npm.cmd ci
+if (-not (Test-Path .env.local)) { Copy-Item .env.example .env.local }
+```
+
+Install demo website dependencies from `demo-website/`:
+
+```powershell
+npm.cmd ci
+```
+
+#### Start the application
+
+Start PostgreSQL from the repository root. If the Podman machine is already running, the `already running` message is safe to ignore.
+
+```powershell
+podman machine start
+podman compose up -d postgres
+```
+
+If the Compose provider returns `Access is denied`, use `docker-compose up -d postgres` instead. Keep PostgreSQL running, then start each application in its own PowerShell terminal:
+
+```powershell
+cd backend
+npm.cmd run dev
+```
+
+```powershell
+cd dashboard
+npm.cmd run dev
+```
+
+```powershell
+cd demo-website
+npm.cmd run dev
+```
+
+Open the dashboard at `http://localhost:5173` and the demo website at `http://localhost:5174`. The dashboard header should show **API connected**. Demo website activity sends events to the backend at `http://localhost:3000` and updates the dashboard through SSE. Stop each application with `Ctrl+C`; stop PostgreSQL with `podman compose down` or `docker-compose down`, using the same Compose provider that started it.
+
 ## 13. Project Documentation
 
 The following documentation will be maintained throughout development:

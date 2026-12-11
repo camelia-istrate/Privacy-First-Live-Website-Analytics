@@ -276,6 +276,10 @@ M2 — Traffic & Behavior Analytics
   - Returns up to ten recent events with their type, path, and server receipt time. The response omits session and event IDs.
   - Documented the endpoint in Swagger and the backend README. All 115 backend tests, build, and lint passed. Verified time boundaries, ordering, and grouping against PostgreSQL.
 
+- **M3-P1-06 — Live Traffic Dashboard Integration** (P1) — implemented locally on `feature/live-traffic-dashboard`.
+  - Added a reusable dashboard SSE hook in `dashboard/src/shared/useAnalyticsUpdates.ts`, with connection status, website-scoped `analytics_updated` handling, automatic EventSource reconnection, and cleanup on unmount.
+  - Connected Traffic Overview, Top Pages, and Traffic Sources data hooks to refresh after relevant notifications. Notifications are debounced and reload with the currently selected period.
+  - Tests and build have not been run; manual verification is pending.
 - **M3-P2-04 — Shared SSE Frontend Client** (P2) — merged into `develop` in PR #52.
   - Added the shared `useAnalyticsStream` hook with website-scoped updates, connection states, and a refresh signal after native reconnection.
   - Closes the stream on unmount or website change. Documented usage in the dashboard README.
