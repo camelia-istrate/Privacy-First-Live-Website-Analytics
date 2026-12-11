@@ -304,6 +304,11 @@ M2 — Traffic & Behavior Analytics
   - Groups consecutive notifications, keeps existing results visible during refresh, and preserves the selected period.
   - Verified in Edge with Compose that a simulated order updated both pages without a reload while retaining the 24-hour filter. All 27 dashboard tests, build, and lint passed.
 
+- **M3-P2-07 — Real-Time Testing** (P2) — merged into `develop` in PR #60.
+  - Added `db:verify:realtime` to verify notification delivery to multiple SSE clients, website isolation, reconnection, rejected events, and expiration of the five-minute activity window with PostgreSQL.
+  - Verified in Edge with Compose that two Live Activity tabs displayed the same new `add_to_cart` event without a page reload.
+  - All 128 backend tests and 30 dashboard tests passed, along with builds and lint checks.
+
 ## Next Tasks
 
 - **M4-P1-01 — Website Management API** (P1) — implemented locally on `feature/website-management-api`; verification pending.
@@ -311,4 +316,4 @@ M2 — Traffic & Behavior Analytics
   - Registered the routes in Express and documented the endpoints in OpenAPI and the backend README. The existing Prisma `Website` model supports the API, so no database migration was needed.
   - Tests and multi-website analytics verification have not been run; manual verification is left to the user.
 
-- **M3-P2-07 — Real-Time Testing** (P2).
+- **M3-C-01 — Complete MVP Integration** (P1 and P2) — verify live updates, privacy controls, sessions, and connection interruption across the full stack.
