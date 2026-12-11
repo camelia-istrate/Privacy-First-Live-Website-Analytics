@@ -15,13 +15,19 @@ type FunnelFilters = {
   to: Date
 }
 
-export async function getConversionFunnel(
+type FunnelStepInput = { eventType: EventType }
+
+type EventReader = Pick<Prisma.TransactionClient, 'event'>
+
+async function calculateFunnel(
   { websiteId, from, to }: FunnelFilters,
-  db: Pick<Prisma.TransactionClient, 'event'> = prisma,
+  configuredSteps: readonly FunnelStepInput[],
+  db: EventReader,
 ) {
+  const eventTypes = configuredSteps.map(({ eventType }) => eventType)
   const events = await db.event.findMany({
     where: {
-      eventType: { in: [...FUNNEL_STEPS] },
+      eventType: { in: [...new Set(eventTypes)] },
       timestamp: { lt: to },
       session: { websiteId, startedAt: { gte: from, lt: to } },
     },
@@ -30,17 +36,17 @@ export async function getConversionFunnel(
   })
 
   const nextStepBySession = new Map<string, number>()
-  const counts = FUNNEL_STEPS.map(() => 0)
+  const counts = configuredSteps.map(() => 0)
 
   for (const { sessionId, eventType } of events) {
     const nextStep = nextStepBySession.get(sessionId) ?? 0
-    if (eventType === FUNNEL_STEPS[nextStep]) {
+    if (eventType === configuredSteps[nextStep]?.eventType) {
       counts[nextStep] += 1
       nextStepBySession.set(sessionId, nextStep + 1)
     }
   }
 
-  const steps = FUNNEL_STEPS.map((eventType, index) => {
+  const steps = configuredSteps.map(({ eventType }, index) => {
     const sessions = counts[index]
     const previousSessions = counts[index - 1]
 
@@ -61,4 +67,23 @@ export async function getConversionFunnel(
       ? (completedSessions / entrySessions) * 100
       : null,
   }
+}
+
+export async function getConversionFunnel(
+  { websiteId, from, to }: FunnelFilters,
+  db: EventReader = prisma,
+) {
+  return calculateFunnel(
+    { websiteId, from, to },
+    FUNNEL_STEPS.map((eventType) => ({ eventType })),
+    db,
+  )
+}
+
+export async function getCustomFunnelResults(
+  { websiteId, from, to }: FunnelFilters,
+  steps: readonly FunnelStepInput[],
+  db: EventReader = prisma,
+) {
+  return calculateFunnel({ websiteId, from, to }, steps, db)
 }
