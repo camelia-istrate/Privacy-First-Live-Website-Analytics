@@ -1,0 +1,39 @@
+.statistics-export {
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+}
+
+.statistics-export-button {
+  min-height: 39px;
+  padding: 0 14px;
+  border: 1px solid #d5e5db;
+  border-radius: 8px;
+  background: #fff;
+  color: #0e604c;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.statistics-export-button:hover:not(:disabled) {
+  background: #e9f5ef;
+}
+
+.statistics-export-button:disabled {
+  color: #98a19c;
+  cursor: wait;
+}
+
+.statistics-export-message {
+  margin: 0;
+  color: #a74040;
+  font-size: 10px;
+}
+
+@media (max-width: 560px) {
+  .statistics-export {
+    width: 100%;
+    justify-items: stretch;
+  }
+}

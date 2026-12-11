@@ -23,6 +23,19 @@ import {
 } from '../features/traffic/useTrafficOverview'
 import '../features/traffic/traffic.css'
 import '../features/navigation/navigation.css'
+import '../features/export/export.css'
+import { useWebsites } from '../shared/WebsiteContext'
+import {
+  getPageViewsOverTime,
+  getTopPages,
+  getTrafficOverview,
+  getTrafficSources,
+} from '../features/traffic/trafficApi'
+import { getFilters } from '../features/traffic/useTrafficOverview'
+import {
+  downloadStatisticsCsv,
+  type StatisticsCsvRow,
+} from '../features/export/statisticsCsv'
 
 function PageHeading({
   eyebrow,
@@ -71,6 +84,97 @@ function PlaceholderPage({
 export function TrafficOverviewPage() {
   const [period, setPeriod] = useState<TrafficPeriod>('7d')
   const { data, loading, error, retry } = useTrafficOverview(period)
+  const { selectedWebsite, selectedWebsiteId } = useWebsites()
+  const [exporting, setExporting] = useState(false)
+  const [exportError, setExportError] = useState<string | null>(null)
+
+  async function exportStatistics() {
+    setExporting(true)
+    setExportError(null)
+
+    try {
+      const filters = getFilters(period, selectedWebsiteId)
+      const [overview, pageViews, topPages, trafficSources] = await Promise.all([
+        getTrafficOverview(filters),
+        getPageViewsOverTime(filters),
+        getTopPages(filters, 100),
+        getTrafficSources(filters),
+      ])
+
+      const rows: StatisticsCsvRow[] = [
+        {
+          category: 'filters',
+          metric: 'website',
+          dimension: 'id',
+          value: filters.websiteId,
+        },
+        {
+          category: 'filters',
+          metric: 'website',
+          dimension: 'domain',
+          value: selectedWebsite?.domain ?? selectedWebsiteId,
+        },
+        {
+          category: 'filters',
+          metric: 'period',
+          dimension: 'from',
+          value: filters.from,
+        },
+        {
+          category: 'filters',
+          metric: 'period',
+          dimension: 'to',
+          value: filters.to,
+        },
+        {
+          category: 'overview',
+          metric: 'page_views',
+          dimension: 'all',
+          value: overview.pageViews,
+        },
+        {
+          category: 'overview',
+          metric: 'sessions',
+          dimension: 'all',
+          value: overview.sessions,
+        },
+        ...pageViews.map(({ date, pageViews: count }) => ({
+          category: 'daily',
+          metric: 'page_views',
+          dimension: date,
+          value: count,
+        })),
+        ...topPages.pages.map(({ path, pageViews: count }) => ({
+          category: 'top_page',
+          metric: 'page_views',
+          dimension: path,
+          value: count,
+        })),
+        ...trafficSources.referrers.map(({ source, sessions }) => ({
+          category: 'traffic_source',
+          metric: 'sessions',
+          dimension: source,
+          value: sessions,
+        })),
+        ...trafficSources.referrers.map(({ source, percentage }) => ({
+          category: 'traffic_source',
+          metric: 'share_percent',
+          dimension: source,
+          value: percentage,
+        })),
+      ]
+
+      const date = new Date().toISOString().slice(0, 10)
+      const websiteSlug = (selectedWebsite?.domain ?? selectedWebsiteId)
+        .replace(/[^a-zA-Z0-9]+/g, '-')
+        .replace(/^-|-$/g, '')
+      downloadStatisticsCsv(rows, `analytics-${websiteSlug}-${period}-${date}.csv`)
+    } catch {
+      setExportError('Could not export statistics. Check the API connection and try again.')
+    } finally {
+      setExporting(false)
+    }
+  }
 
   const pageViews = data?.overview.pageViews ?? 0
   const sessions = data?.overview.sessions ?? 0
@@ -89,6 +193,21 @@ export function TrafficOverviewPage() {
           defaultValue={period}
           onChange={(value) => setPeriod(value as TrafficPeriod)}
         />
+        <div className="statistics-export">
+          <button
+            className="statistics-export-button"
+            type="button"
+            onClick={() => void exportStatistics()}
+            disabled={exporting}
+          >
+            {exporting ? 'Preparing CSV…' : 'Export statistics CSV'}
+          </button>
+          {exportError && (
+            <p className="statistics-export-message" role="alert">
+              {exportError}
+            </p>
+          )}
+        </div>
       </PageHeading>
 
       {loading ? (
