@@ -306,4 +306,9 @@ M2 — Traffic & Behavior Analytics
 
 ## Next Tasks
 
+- **M4-P1-01 — Website Management API** (P1) — implemented locally on `feature/website-management-api`; verification pending.
+  - Added `GET /api/websites` and `POST /api/websites` with hostname validation, lowercase normalization, and generated domain-based IDs with a random suffix.
+  - Registered the routes in Express and documented the endpoints in OpenAPI and the backend README. The existing Prisma `Website` model supports the API, so no database migration was needed.
+  - Tests and multi-website analytics verification have not been run; manual verification is left to the user.
+
 - **M3-P2-07 — Real-Time Testing** (P2).

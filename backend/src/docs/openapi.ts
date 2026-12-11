@@ -28,8 +28,84 @@ const openApiSpec = {
       name: 'Privacy',
       description: 'Active privacy rules and aggregate collector audit counters',
     },
+    {
+      name: 'Websites',
+      description: 'Register and list monitored websites',
+    },
   ],
   paths: {
+    '/api/websites': {
+      get: {
+        tags: ['Websites'],
+        summary: 'List registered websites',
+        operationId: 'listWebsites',
+        responses: {
+          '200': {
+            description: 'Registered websites',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/WebsitesResponse' },
+              },
+            },
+          },
+          '500': {
+            description: 'Internal server error',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/ErrorResponse' },
+              },
+            },
+          },
+        },
+      },
+      post: {
+        tags: ['Websites'],
+        summary: 'Register a website',
+        operationId: 'createWebsite',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: { $ref: '#/components/schemas/CreateWebsiteRequest' },
+            },
+          },
+        },
+        responses: {
+          '201': {
+            description: 'Website created',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/WebsiteResponse' },
+              },
+            },
+          },
+          '400': {
+            description: 'Invalid website details',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/ErrorResponse' },
+              },
+            },
+          },
+          '409': {
+            description: 'Generated website identifier conflict',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/ErrorResponse' },
+              },
+            },
+          },
+          '500': {
+            description: 'Internal server error',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/ErrorResponse' },
+              },
+            },
+          },
+        },
+      },
+    },
     '/api/analytics/realtime': {
       get: {
         tags: ['Analytics'],
@@ -964,6 +1040,54 @@ const openApiSpec = {
   },
   components: {
     schemas: {
+      CreateWebsiteRequest: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['name', 'domain'],
+        properties: {
+          name: { type: 'string', minLength: 1, maxLength: 100 },
+          domain: {
+            type: 'string',
+            maxLength: 253,
+            example: 'shop.example.com',
+            description:
+              'Hostname only; URL schemes, ports, and paths are not accepted. The value is normalized to lowercase.',
+          },
+        },
+      },
+      Website: {
+        type: 'object',
+        required: ['id', 'name', 'domain', 'createdAt'],
+        properties: {
+          id: {
+            type: 'string',
+            maxLength: 64,
+            example: 'site-shop-example-com-a1b2c3d4',
+          },
+          name: { type: 'string', example: 'Example Shop' },
+          domain: { type: 'string', example: 'shop.example.com' },
+          createdAt: { type: 'string', format: 'date-time' },
+        },
+      },
+      WebsiteResponse: {
+        type: 'object',
+        required: ['success', 'data'],
+        properties: {
+          success: { type: 'boolean', example: true },
+          data: { $ref: '#/components/schemas/Website' },
+        },
+      },
+      WebsitesResponse: {
+        type: 'object',
+        required: ['success', 'data'],
+        properties: {
+          success: { type: 'boolean', example: true },
+          data: {
+            type: 'array',
+            items: { $ref: '#/components/schemas/Website' },
+          },
+        },
+      },
       HealthResponse: {
         type: 'object',
         required: ['success', 'data'],

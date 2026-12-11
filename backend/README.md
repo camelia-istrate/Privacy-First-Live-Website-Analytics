@@ -17,8 +17,19 @@ Backendul folosește Node.js, Express, TypeScript, Prisma și PostgreSQL.
 | GET    | `http://localhost:3000/api/analytics/referrers` | Returnează distribuția sesiunilor după sursa de trafic |
 | GET    | `http://localhost:3000/api/privacy/status`      | Returnează configurația și regulile active de privacy |
 | GET    | `http://localhost:3000/api/privacy/audit`       | Returnează contoarele agregate ale collector-ului |
+| GET    | `http://localhost:3000/api/websites`             | Returnează website-urile înregistrate |
+| POST   | `http://localhost:3000/api/websites`             | Înregistrează un website |
 
 Specificația OpenAPI este în `backend/src/docs/openapi.ts`. Scriptul `/tracker.js` este servit separat de backend.
+
+## Website management
+
+`GET /api/websites` returns registered websites. `POST /api/websites` accepts a JSON object with `name` and `domain`; the domain must be a hostname (without scheme, port, or path) and is stored in lowercase. The server generates an ID using a sanitized domain slug and a random suffix. `localhost` is accepted for local development.
+
+```powershell
+Invoke-RestMethod 'http://localhost:3000/api/websites' | ConvertTo-Json -Depth 5
+Invoke-RestMethod 'http://localhost:3000/api/websites' -Method Post -ContentType 'application/json' -Body '{"name":"Example Shop","domain":"shop.example.com"}' | ConvertTo-Json -Depth 5
+```
 
 ## Privacy status și audit
 
