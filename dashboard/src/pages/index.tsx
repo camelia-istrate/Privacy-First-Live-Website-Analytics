@@ -1,12 +1,10 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
+import { useLiveBehaviorData } from '../features/behavior/useLiveBehaviorData'
 import LiveActivityPanel from '../features/realtime/LiveActivityPanel'
 import ConversionFunnelPanel from '../features/funnels/ConversionFunnelPanel'
 import PrivacyCenterPage from '../features/privacy/PrivacyCenterPage'
 import WebsiteIntegrationPage from '../features/privacy/WebsiteIntegrationPage'
-import {
-  getNavigationPaths,
-  type NavigationPath,
-} from '../features/navigation/navigationApi'
+import { getNavigationPaths } from '../features/navigation/navigationApi'
 import {
   EmptyState,
   ErrorState,
@@ -19,7 +17,6 @@ import TrafficSourcesChart from '../features/traffic/TrafficSourcesChart'
 import { useTrafficBreakdown } from '../features/traffic/useTrafficBreakdown'
 import type { ReferrerSource, TopPage } from '../features/traffic/trafficApi'
 import {
-  getFilters,
   useTrafficOverview,
   type TrafficPeriod,
 } from '../features/traffic/useTrafficOverview'
@@ -286,33 +283,7 @@ export function TrafficSourcesPage() {
 
 export function NavigationPathsPage() {
   const [period, setPeriod] = useState<TrafficPeriod>('7d')
-  const [retryCount, setRetryCount] = useState(0)
-  const [result, setResult] = useState<{
-    period: TrafficPeriod
-    retryCount: number
-    paths: NavigationPath[] | null
-  }>()
-
-  useEffect(() => {
-    const controller = new AbortController()
-
-    void getNavigationPaths(getFilters(period), controller.signal).then(
-      ({ paths }) => {
-        if (!controller.signal.aborted) setResult({ period, retryCount, paths })
-      },
-      () => {
-        if (!controller.signal.aborted)
-          setResult({ period, retryCount, paths: null })
-      },
-    )
-
-    return () => controller.abort()
-  }, [period, retryCount])
-
-  const current =
-    result?.period === period && result.retryCount === retryCount
-      ? result
-      : undefined
+  const { data, retry } = useLiveBehaviorData(period, getNavigationPaths)
 
   return (
     <>
@@ -327,14 +298,14 @@ export function NavigationPathsPage() {
         />
       </PageHeading>
 
-      {!current ? (
+      {data === undefined ? (
         <LoadingState label="Loading navigation paths" />
-      ) : !current.paths ? (
+      ) : data === null ? (
         <ErrorState
           message="Could not load navigation paths. Check the API connection and try again."
-          onRetry={() => setRetryCount((count) => count + 1)}
+          onRetry={retry}
         />
-      ) : current.paths.length === 0 ? (
+      ) : data.paths.length === 0 ? (
         <EmptyState
           title="No navigation paths"
           description="Try a different period or visit the demo website to generate activity."
@@ -342,7 +313,7 @@ export function NavigationPathsPage() {
       ) : (
         <section className="content-panel" aria-label="Most frequent paths">
           <ul className="navigation-paths">
-            {current.paths.map(({ path, sessionCount, lastObservedPage }) => (
+            {data.paths.map(({ path, sessionCount, lastObservedPage }) => (
               <li className="navigation-path" key={JSON.stringify(path)}>
                 <ol
                   className="navigation-path-steps"
@@ -386,7 +357,7 @@ export function ConversionFunnelsPage() {
           onChange={(value) => setPeriod(value as TrafficPeriod)}
         />
       </PageHeading>
-      <ConversionFunnelPanel key={period} period={period} />
+      <ConversionFunnelPanel period={period} />
     </>
   )
 }

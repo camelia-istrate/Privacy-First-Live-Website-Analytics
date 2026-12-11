@@ -19,6 +19,8 @@ export function useAnalyticsStream(
   }
 
   useEffect(() => {
+    if (typeof EventSource === 'undefined') return
+
     const query = new URLSearchParams({ websiteId })
     const source = new EventSource(
       `${API_BASE_URL}/api/analytics/live?${query}`,
@@ -68,5 +70,6 @@ export function useAnalyticsStream(
     }
   }, [websiteId])
 
+  if (typeof EventSource === 'undefined') return 'disconnected'
   return connection.websiteId === websiteId ? connection.status : 'connecting'
 }
