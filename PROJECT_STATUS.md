@@ -234,6 +234,10 @@ M2 — Traffic & Behavior Analytics
   - Added tests for purchases before checkout and for outdated responses after changing the period on both dashboard pages.
   - All 106 backend tests and 17 dashboard tests passed. The PostgreSQL verification, builds, and lint checks passed.
 
+- **M2-C-01 — Analytics Integration** (P1 and P2) — verified manually with real demo-store activity.
+  - Completed a storefront purchase flow and confirmed the expected collector events were accepted and stored under one session in PostgreSQL.
+  - Compared Traffic Overview, Top Pages, Traffic Sources, Navigation Paths, and Conversion Funnels with the PostgreSQL records for the selected period; the dashboard values matched.
+
 ## Milestone 3
 
 - **M3-P1-01 — Privacy Validation Review** (P1) — implemented locally on `feature/privacy-hardening`.
@@ -302,5 +306,4 @@ M2 — Traffic & Behavior Analytics
 
 ## Next Tasks
 
-- **M2-C-01 — Analytics Integration** (P1 and P2) — verify the dashboard in the browser with real storefront events and compare the results with PostgreSQL.
 - **M3-P2-07 — Real-Time Testing** (P2).
