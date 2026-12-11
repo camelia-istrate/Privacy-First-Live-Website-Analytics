@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react'
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from 'recharts'
 import {
   EmptyState,
@@ -6,12 +5,9 @@ import {
   LoadingState,
   StatCard,
 } from '../../shared/components'
-import { getFilters, type TrafficPeriod } from '../traffic/useTrafficOverview'
-import {
-  getConversionFunnel,
-  type ConversionFunnel,
-  type FunnelStep,
-} from './funnelApi'
+import { useLiveBehaviorData } from '../behavior/useLiveBehaviorData'
+import type { TrafficPeriod } from '../traffic/useTrafficOverview'
+import { getConversionFunnel, type FunnelStep } from './funnelApi'
 import './funnel.css'
 
 const labels: Record<FunnelStep['eventType'], string> = {
@@ -36,21 +32,10 @@ export default function ConversionFunnelPanel({
 }: {
   period: TrafficPeriod
 }) {
-  const [result, setResult] = useState<ConversionFunnel | null>()
-  const [attempt, setAttempt] = useState(0)
-
-  useEffect(() => {
-    const controller = new AbortController()
-    void getConversionFunnel(getFilters(period), controller.signal).then(
-      (data) => {
-        if (!controller.signal.aborted) setResult(data)
-      },
-      () => {
-        if (!controller.signal.aborted) setResult(null)
-      },
-    )
-    return () => controller.abort()
-  }, [period, attempt])
+  const { data: result, retry } = useLiveBehaviorData(
+    period,
+    getConversionFunnel,
+  )
 
   if (result === undefined)
     return <LoadingState label="Loading conversion funnel" />
@@ -59,10 +44,7 @@ export default function ConversionFunnelPanel({
     return (
       <ErrorState
         message="Could not load the conversion funnel. Check the API connection and try again."
-        onRetry={() => {
-          setResult(undefined)
-          setAttempt((count) => count + 1)
-        }}
+        onRetry={retry}
       />
     )
   }

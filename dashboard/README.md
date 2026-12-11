@@ -30,6 +30,18 @@ podman run --rm -p 5173:5173 --env-file .\dashboard\.env.local localhost/privacy
 
 The `.env.local` file is created by copying `.env.example` as shown above.
 
+## Live analytics subscriptions
+
+Use the shared `useAnalyticsStream` hook from `src/shared/useAnalyticsStream.ts` in a dashboard component. Load the initial data through REST, then use the callback to request fresh data on an update or after reconnection.
+
+```tsx
+const status = useAnalyticsStream(websiteId, () => {
+  void refreshStatistics()
+})
+```
+
+The callback receives `analytics_updated` or `reconnected` if the consumer needs to distinguish them. The hook returns `connecting`, `connected`, or `disconnected`. The browser handles reconnection. The hook closes the stream on unmount or when the site changes. A change to the callback alone keeps the existing connection open.
+
 ## Checks
 
 ```powershell

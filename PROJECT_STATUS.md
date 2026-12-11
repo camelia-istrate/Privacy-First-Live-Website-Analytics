@@ -280,8 +280,22 @@ M2 — Traffic & Behavior Analytics
   - Added a reusable dashboard SSE hook in `dashboard/src/shared/useAnalyticsUpdates.ts`, with connection status, website-scoped `analytics_updated` handling, automatic EventSource reconnection, and cleanup on unmount.
   - Connected Traffic Overview, Top Pages, and Traffic Sources data hooks to refresh after relevant notifications. Notifications are debounced and reload with the currently selected period.
   - Tests and build have not been run; manual verification is pending.
+- **M3-P2-04 — Shared SSE Frontend Client** (P2) — merged into `develop` in PR #52.
+  - Added the shared `useAnalyticsStream` hook with website-scoped updates, connection states, and a refresh signal after native reconnection.
+  - Closes the stream on unmount or website change. Documented usage in the dashboard README.
+  - All 23 dashboard tests passed, including three tests with a simulated `EventSource`. Build and lint passed.
+
+- **M3-P2-05 — Live Activity UI** (P2) — merged into `develop` in PR #53.
+  - Added the Live Activity page with active sessions, total events, a per-minute chart, recent events, and SSE connection status.
+  - Refreshes statistics on SSE updates, after reconnection, and every 15 seconds to keep the five-minute window current.
+  - Verified in Edge with Compose that adding a product to the bag updates Live Activity without a page reload. All 25 dashboard tests, build, and lint passed.
+
+- **M3-P2-06 — Live Behavior Dashboard Integration** (P2) — merged into `develop` in PR #54.
+  - Connected Navigation Paths and Conversion Funnels to SSE updates and reconnect refreshes.
+  - Groups consecutive notifications, keeps existing results visible during refresh, and preserves the selected period.
+  - Verified in Edge with Compose that a simulated order updated both pages without a reload while retaining the 24-hour filter. All 27 dashboard tests, build, and lint passed.
 
 ## Next Tasks
 
 - **M2-C-01 — Analytics Integration** (P1 and P2) — verify the dashboard in the browser with real storefront events and compare the results with PostgreSQL.
-- **M3-P2-04 — Shared SSE Frontend Client** (P2).
+- **M3-P2-07 — Real-Time Testing** (P2).
