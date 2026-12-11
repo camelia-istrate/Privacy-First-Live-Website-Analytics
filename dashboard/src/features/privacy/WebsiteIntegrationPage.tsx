@@ -1,24 +1,17 @@
 import { useState } from 'react'
 import { API_BASE_URL } from '../../shared/apiClient'
+import { useWebsites } from '../../shared/WebsiteContext'
 import './privacy.css'
 
 export default function WebsiteIntegrationPage() {
-  const [websiteId, setWebsiteId] = useState('demo-store')
+  const { selectedWebsiteId } = useWebsites()
   const [copyMessage, setCopyMessage] = useState('')
   const trackerUrl = `${API_BASE_URL}/tracker.js`
   const eventsUrl = `${API_BASE_URL}/api/events`
-  const isWebsiteIdValid = /^[a-zA-Z0-9-]{1,64}$/.test(websiteId)
-  const snippetWebsiteId = isWebsiteIdValid ? websiteId : 'your-website-id'
+  const snippetWebsiteId = selectedWebsiteId
   const snippet = `<script\n  defer\n  src="${trackerUrl}"\n  data-website-id="${snippetWebsiteId}"\n  data-api-url="${eventsUrl}"\n></script>`
 
   async function copySnippet() {
-    if (!isWebsiteIdValid) {
-      setCopyMessage(
-        'Enter a website ID using up to 64 letters, numbers, or hyphens.',
-      )
-      return
-    }
-
     try {
       await navigator.clipboard.writeText(snippet)
       setCopyMessage('Integration script copied.')
@@ -54,23 +47,9 @@ export default function WebsiteIntegrationPage() {
             </p>
           </div>
         </div>
-        <label className="integration-field" htmlFor="website-id">
-          Website ID
-          <input
-            id="website-id"
-            value={websiteId}
-            onChange={(event) => {
-              setWebsiteId(event.target.value)
-              setCopyMessage('')
-            }}
-            placeholder="your-website-id"
-            aria-invalid={!isWebsiteIdValid}
-            aria-describedby="website-id-help"
-          />
-        </label>
-        <p className="integration-field-help" id="website-id-help">
-          Use 1–64 letters, numbers, or hyphens, matching the registered website
-          ID.
+        <p className="integration-field-help">
+          Selected website ID: <code>{selectedWebsiteId}</code>. Change the
+          website in the header selector to generate a different script.
         </p>
         <pre className="integration-code">
           <code>{snippet}</code>
@@ -99,16 +78,14 @@ export default function WebsiteIntegrationPage() {
           <div>
             <h2 id="integration-steps-heading">Setup instructions</h2>
             <p>
-              Use the same website ID that is registered in the analytics
-              backend.
+              The script uses the website selected in the dashboard header.
             </p>
           </div>
         </div>
         <ol className="integration-steps">
           <li>
-            <strong>Set the website ID.</strong> The default{' '}
-            <code>demo-store</code> is for the included demo site; enter your
-            registered website ID above for another site.
+            <strong>Select the website.</strong> Choose a registered website
+            from the dashboard header before copying its integration script.
           </li>
           <li>
             <strong>Set the API URL.</strong> The script uses the dashboard's

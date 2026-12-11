@@ -4,6 +4,7 @@ import LiveActivityPanel from '../features/realtime/LiveActivityPanel'
 import ConversionFunnelPanel from '../features/funnels/ConversionFunnelPanel'
 import PrivacyCenterPage from '../features/privacy/PrivacyCenterPage'
 import WebsiteIntegrationPage from '../features/privacy/WebsiteIntegrationPage'
+import WebsiteManagementPage from '../features/websites/WebsiteManagementPage'
 import { getNavigationPaths } from '../features/navigation/navigationApi'
 import {
   EmptyState,
@@ -375,7 +376,7 @@ export function LiveActivityPage() {
   )
 }
 
-export { PrivacyCenterPage, WebsiteIntegrationPage }
+export { PrivacyCenterPage, WebsiteIntegrationPage, WebsiteManagementPage }
 
 export function NotFoundPage() {
   return (

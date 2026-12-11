@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useAnalyticsStream } from '../../shared/useAnalyticsStream'
+import { useWebsites } from '../../shared/WebsiteContext'
 import { getFilters, type TrafficPeriod } from '../traffic/useTrafficOverview'
 
 const REFRESH_DELAY_MS = 200
@@ -11,6 +12,7 @@ export function useLiveBehaviorData<T>(
     signal: AbortSignal,
   ) => Promise<T>,
 ) {
+  const { selectedWebsiteId } = useWebsites()
   const [result, setResult] = useState<{
     period: TrafficPeriod
     data: T | null | undefined
@@ -24,7 +26,7 @@ export function useLiveBehaviorData<T>(
     setResult({ period, data: undefined })
   }
 
-  useAnalyticsStream('demo-store', () => refreshRef.current?.())
+  useAnalyticsStream(selectedWebsiteId, () => refreshRef.current?.())
 
   useEffect(() => {
     const controller = new AbortController()
@@ -35,7 +37,7 @@ export function useLiveBehaviorData<T>(
     async function refresh() {
       loading = true
       try {
-        const data = await load(getFilters(period), controller.signal)
+        const data = await load(getFilters(period, selectedWebsiteId), controller.signal)
         if (!controller.signal.aborted) setResult({ period, data })
       } catch {
         if (!controller.signal.aborted) setResult({ period, data: null })
@@ -66,7 +68,7 @@ export function useLiveBehaviorData<T>(
       window.clearTimeout(timer)
       controller.abort()
     }
-  }, [period, load])
+  }, [period, load, selectedWebsiteId])
 
   return {
     data: result.period === period ? result.data : undefined,

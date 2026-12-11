@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet } from 'react-router'
 import { BackendConnectionStatus } from '../shared/components'
 import './DashboardLayout.css'
+import { useWebsites } from '../shared/WebsiteContext'
 
 type NavigationItem = {
   to: string
@@ -21,6 +22,7 @@ const navigationItems: NavigationItem[] = [
 const workspaceItems: NavigationItem[] = [
   { to: '/privacy', label: 'Privacy center', abbreviation: 'PC' },
   { to: '/integration', label: 'Website integration', abbreviation: 'WI' },
+  { to: '/websites', label: 'Website management', abbreviation: 'WM' },
 ]
 
 function NavigationLinks({ items }: { items: NavigationItem[] }) {
@@ -47,6 +49,8 @@ function NavigationLinks({ items }: { items: NavigationItem[] }) {
 }
 
 export default function DashboardLayout() {
+  const { websites, selectedWebsiteId, selectWebsite, loading } = useWebsites()
+  const selectedWebsite = websites.find(({ id }) => id === selectedWebsiteId)
   return (
     <div className="dashboard-shell">
       <aside className="dashboard-sidebar">
@@ -103,20 +107,15 @@ export default function DashboardLayout() {
             <span>Analytics workspace</span>
           </div>
           <BackendConnectionStatus />
-          <button
-            className="website-selector"
-            type="button"
-            aria-label="Selected website: Demo Store"
-          >
-            <span className="website-avatar" aria-hidden="true">D</span>
-            <span className="website-selector-copy">
-              <small>WEBSITE</small>
-              <strong>Demo Store</strong>
+          <label className="website-selector" aria-label="Select website">
+            <span className="website-avatar" aria-hidden="true">{(selectedWebsite?.name ?? selectedWebsiteId).slice(0, 1).toUpperCase()}</span>
+            <span className="website-selector-copy"><small>WEBSITE</small>
+              <select aria-label="Selected website" value={selectedWebsiteId} disabled={loading || websites.length === 0} onChange={(event) => selectWebsite(event.target.value)}>
+                {websites.length === 0 && <option value={selectedWebsiteId}>{loading ? 'Loading websites…' : selectedWebsiteId}</option>}
+                {websites.map((website) => <option key={website.id} value={website.id}>{website.name}</option>)}
+              </select>
             </span>
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="m4 6 4 4 4-4" />
-            </svg>
-          </button>
+          </label>
         </header>
 
         <main className="dashboard-content">
