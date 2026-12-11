@@ -309,7 +309,14 @@ M2 — Traffic & Behavior Analytics
   - Verified in Edge with Compose that two Live Activity tabs displayed the same new `add_to_cart` event without a page reload.
   - All 128 backend tests and 30 dashboard tests passed, along with builds and lint checks.
 
+- **M4-P2-01 — Custom Funnels Backend** (P2) — merged into `develop` in PR #63.
+  - Added website-scoped funnel configurations and ordered funnel steps, with a Prisma migration.
+  - Added APIs to list, create, update, and delete configurations, plus date-filtered results using the existing ordered-event funnel algorithm. Kept the default funnel endpoint available.
+  - Documented the API in OpenAPI and the backend README. Prisma Client was generated; tests and build were not run.
+
 ## Next Tasks
+
+- **M4-P2-02 — Custom Funnel Builder** (P2) — implement the dashboard UI for choosing ordered event steps, saving a funnel, and viewing its results.
 
 - **M4-P1-03 — Statistics Export** (P1) — implemented and manually verified on `feature/statistics-export`; merge pending.
   - Added a CSV export to Traffic overview for the selected website and period, including overview totals, daily page views, traffic sources, and up to 100 top pages.
