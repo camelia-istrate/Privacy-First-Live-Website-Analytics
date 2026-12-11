@@ -11,6 +11,7 @@ import realtimeRoutes from './realtime/realtime.routes.js'
 import { publishAnalyticsUpdated } from './realtime/realtime.service.js'
 import { collectorRateLimiter } from './security/collector-rate-limit.js'
 import privacyRoutes from './privacy/privacy.routes.js'
+import websiteRoutes from './websites/website.routes.js'
 import {
   MAX_EVENT_PAYLOAD_BYTES,
   trackCollectorAudit,
@@ -57,6 +58,7 @@ app.use('/api/analytics', funnelRoutes)
 app.use('/api/analytics', trafficRoutes)
 app.use('/api/analytics', realtimeRoutes)
 app.use('/api/privacy', privacyRoutes)
+app.use('/api/websites', websiteRoutes)
 
 app.use((_req, res) => {
   res.status(404).json({
