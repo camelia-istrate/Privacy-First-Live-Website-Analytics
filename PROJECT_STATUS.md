@@ -262,6 +262,11 @@ M2 — Traffic & Behavior Analytics
   - Added an integration page with an editable website ID, generated tracker snippet, copy action, and setup instructions based on the configured API URL.
   - Added dashboard tests for privacy data, unavailable audit counters, and integration script copying. All 20 dashboard tests passed; dashboard lint and build passed. Vite reports a non-blocking bundle-size warning above 500 kB.
 
+- **M3-P1-07 — Privacy & Security Testing** (P1) — implemented locally on `test/privacy-security`.
+  - Added tests for personal data and extra fields rejected before database transactions, retention boundaries and session cleanup filters, safe error responses/logs, and POST-only rate limiting.
+  - Added `db:verify:privacy-security` to verify rejected payloads leave no event or session records in PostgreSQL, valid event persistence contains only allowed fields, and sensitive values do not appear in responses or logs.
+  - All 128 backend tests passed. The PostgreSQL privacy/security verification passed.
+
 - **M3-P2-01 — SSE Backend** (P2) — merged into `develop` in PR #48.
   - Added `GET /api/analytics/live` with website-scoped `analytics_updated` notifications, 15-second heartbeats, and cleanup when clients disconnect.
   - Documented the SSE endpoint in Swagger and the backend README. All 109 backend tests, build, and lint passed.

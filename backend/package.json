@@ -19,6 +19,7 @@
     "db:cleanup": "tsx prisma/cleanup.ts",
     "db:verify:traffic": "tsx prisma/verify-traffic-analytics.ts",
     "db:verify:behavior": "tsx prisma/verify-behavior-analytics.ts",
+    "db:verify:privacy-security": "tsx prisma/verify-privacy-security.ts",
     "db:studio": "prisma studio",
     "prebuild": "prisma generate"
   },

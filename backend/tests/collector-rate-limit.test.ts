@@ -24,4 +24,17 @@ describe('collector rate limit', () => {
     })
     expect(limited.headers['ratelimit']).toBeDefined()
   })
+
+  it('does not consume the limit for methods other than POST', async () => {
+    const app = express()
+    app.use(createCollectorRateLimiter(1))
+    app.get('/api/events', (_request, response) => response.sendStatus(204))
+    app.options('/api/events', (_request, response) => response.sendStatus(204))
+    app.post('/api/events', (_request, response) => response.sendStatus(201))
+
+    expect((await request(app).get('/api/events')).status).toBe(204)
+    expect((await request(app).options('/api/events')).status).toBe(204)
+    expect((await request(app).post('/api/events')).status).toBe(201)
+    expect((await request(app).post('/api/events')).status).toBe(429)
+  })
 })

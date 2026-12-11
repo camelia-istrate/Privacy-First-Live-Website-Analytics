@@ -268,6 +268,14 @@ Scriptul verifică cinci trasee, funnel-ul 5 → 4 → 3 → 2 → 1, conversia 
 
 Verificatorul inserează temporar același set sintetic pentru un website izolat, compară overview-ul, seriile zilnice, paginile populare și sursele de trafic cu valorile așteptate, verifică un interval fără date și șterge datele temporare la final.
 
+Pentru verificarea regulilor de privacy și securitate cu PostgreSQL pornit și migrările aplicate, rulează din `backend/`:
+
+```powershell
+npm.cmd run db:verify:privacy-security
+```
+
+Scriptul trimite payload-uri sintetice cu email, telefon, query parameters, referrer URL și câmpuri suplimentare, apoi confirmă că request-urile respinse nu au creat evenimente sau sesiuni și că datele personale nu apar în răspunsuri sau loguri. Verifică și câmpurile persistate pentru un eveniment valid. Creează un website temporar unic și îl șterge la final.
+
 ## Verificări
 
 Din folderul `backend`:
