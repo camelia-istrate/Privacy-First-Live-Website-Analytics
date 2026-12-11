@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import LiveActivityPanel from '../features/realtime/LiveActivityPanel'
 import ConversionFunnelPanel from '../features/funnels/ConversionFunnelPanel'
 import PrivacyCenterPage from '../features/privacy/PrivacyCenterPage'
 import WebsiteIntegrationPage from '../features/privacy/WebsiteIntegrationPage'
@@ -392,11 +393,14 @@ export function ConversionFunnelsPage() {
 
 export function LiveActivityPage() {
   return (
-    <PlaceholderPage
-      eyebrow="Real time"
-      title="Live activity"
-      description="Follow recent visitor activity as it happens."
-    />
+    <>
+      <PageHeading
+        eyebrow="Real time"
+        title="Live activity"
+        description="Follow activity received in the last five minutes."
+      />
+      <LiveActivityPanel />
+    </>
   )
 }
 
