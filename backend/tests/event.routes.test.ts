@@ -125,6 +125,35 @@ describe('POST /api/events', () => {
     })
   })
 
+  it('does not echo or log rejected personal data', async () => {
+    const sensitiveValue = 'person@example.com'
+    mocks.collectEvent.mockRejectedValue(new mocks.InvalidEventError())
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {})
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    try {
+      const response = await request(app)
+        .post('/api/events')
+        .send({
+          eventId: '550e8400-e29b-41d4-a716-446655440000',
+          websiteId: 'demo-store',
+          sessionId: '650e8400-e29b-41d4-a716-446655440000',
+          eventType: 'page_view',
+          path: `/contact/${sensitiveValue}`,
+          referrerDomain: 'google.com',
+          timestamp: '2026-11-26T10:00:00Z',
+        })
+
+      expect(response.status).toBe(400)
+      expect(response.text).not.toContain(sensitiveValue)
+      expect(log).not.toHaveBeenCalled()
+      expect(error).not.toHaveBeenCalled()
+    } finally {
+      log.mockRestore()
+      error.mockRestore()
+    }
+  })
+
   it('rejects request bodies larger than the configured limit without echoing content', async () => {
     const sensitiveValue = 'person@example.com'
     const response = await request(app)

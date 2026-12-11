@@ -54,6 +54,29 @@ describe('collectEvent', () => {
     expect(prisma.$transaction).not.toHaveBeenCalled()
   })
 
+  it.each([
+    ['email in a route', { ...validEvent, path: '/contact/person@example.com' }],
+    ['phone number in a route', { ...validEvent, path: '/contact/+40722123456' }],
+    [
+      'percent-encoded email in a route',
+      { ...validEvent, path: '/contact/person%40example.com' },
+    ],
+    ['an extra personal field', { ...validEvent, email: 'person@example.com' }],
+    [
+      'a full referrer URL',
+      { ...validEvent, referrerDomain: 'https://google.com/search?q=secret' },
+    ],
+  ])(
+    'does not open a database transaction for invalid privacy payloads (%s)',
+    async (_description, payload) => {
+      await expect(collectEvent(payload)).rejects.toBeInstanceOf(
+        InvalidEventError,
+      )
+
+      expect(prisma.$transaction).not.toHaveBeenCalled()
+    },
+  )
+
   it('rejects a duplicate event ID', async () => {
     tx.website.findUnique.mockResolvedValue({ id: validEvent.websiteId })
     tx.event.create.mockRejectedValue(
