@@ -1,0 +1,45 @@
+.live-connection {
+  color: var(--color-green-dark);
+  font-size: 13px;
+}
+
+.live-panel {
+  margin-top: 16px;
+}
+
+.live-panel h2 {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+
+.live-chart {
+  min-width: 0;
+  height: 220px;
+}
+
+.live-events {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.live-events li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+  gap: 8px 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--color-border);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .live-events li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .live-events code {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
