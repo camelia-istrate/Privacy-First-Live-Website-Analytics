@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { useAnalyticsUpdates } from '../../shared/useAnalyticsUpdates'
 import {
   getPageViewsOverTime,
   getTrafficOverview,
@@ -34,6 +35,14 @@ export function useTrafficOverview(period: TrafficPeriod) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [retryCount, setRetryCount] = useState(0)
+  const [updateCount, setUpdateCount] = useState(0)
+  const handleAnalyticsUpdate = useCallback(() => {
+    setUpdateCount((count) => count + 1)
+  }, [])
+  const connectionStatus = useAnalyticsUpdates(
+    'demo-store',
+    handleAnalyticsUpdate,
+  )
 
   useEffect(() => {
     const controller = new AbortController()
@@ -72,12 +81,13 @@ export function useTrafficOverview(period: TrafficPeriod) {
       active = false
       controller.abort()
     }
-  }, [period, retryCount])
+  }, [period, retryCount, updateCount])
 
   return {
     data,
     loading,
     error,
+    connectionStatus,
     retry: () => setRetryCount((count) => count + 1),
   }
 }
