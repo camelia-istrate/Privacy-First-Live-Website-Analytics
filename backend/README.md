@@ -279,6 +279,8 @@ Scriptul verifică cinci trasee, funnel-ul 5 → 4 → 3 → 2 → 1, conversia 
 
 Verificatorul inserează temporar același set sintetic pentru un website izolat, compară overview-ul, seriile zilnice, paginile populare și sursele de trafic cu valorile așteptate, verifică un interval fără date și șterge datele temporare la final.
 
+Pentru verificarea în timp real, rulează `npm.cmd run db:verify:realtime` din `backend`, cu PostgreSQL pornit și migrările aplicate. Scriptul pornește un server HTTP temporar și verifică distribuirea notificărilor SSE către mai mulți clienți, reconectarea, filtrarea pe site și expirarea activității. Datele de test sunt șterse la final.
+
 Pentru verificarea regulilor de privacy și securitate cu PostgreSQL pornit și migrările aplicate, rulează din `backend/`:
 
 ```powershell
