@@ -311,9 +311,14 @@ M2 — Traffic & Behavior Analytics
 
 ## Next Tasks
 
-- **M4-P1-01 — Website Management API** (P1) — implemented locally on `feature/website-management-api`; verification pending.
+- **M4-P1-01 — Website Management API** (P1) — merged into `develop` in PR #59; API exercised during M4-P1-02 manual verification.
   - Added `GET /api/websites` and `POST /api/websites` with hostname validation, lowercase normalization, and generated domain-based IDs with a random suffix.
   - Registered the routes in Express and documented the endpoints in OpenAPI and the backend README. The existing Prisma `Website` model supports the API, so no database migration was needed.
-  - Tests and multi-website analytics verification have not been run; manual verification is left to the user.
+  - Website listing and creation were manually verified through the dashboard during M4-P1-02.
+
+- **M4-P1-02 — Website Management UI** (P1) — implemented locally on `feature/website-management-ui`; verification complete, merge pending.
+  - Added the Website Management page with website listing, hostname registration, and refresh/error/empty states. The header selector loads registered websites and persists the selected website.
+  - Connected the selected website to traffic, navigation, funnel, and live analytics requests and SSE subscriptions. Website Integration now generates the snippet for the selected website.
+  - Manually verified website listing and creation, selecting a new website, zero-activity analytics without errors, and the matching `data-website-id` in the generated script. Dashboard tests (30), lint, and build passed; Vite reports a non-blocking large-chunk warning.
 
 - **M3-C-01 — Complete MVP Integration** (P1 and P2) — verify live updates, privacy controls, sessions, and connection interruption across the full stack.

@@ -98,7 +98,7 @@ it('keeps the privacy rules visible when audit counters are unavailable', async 
   ).toBeInTheDocument()
 })
 
-it('builds a configurable integration snippet and copies it', async () => {
+it('builds the selected website integration snippet and copies it', async () => {
   const writeText = vi.fn().mockResolvedValue(undefined)
   Object.defineProperty(navigator, 'clipboard', {
     configurable: true,
@@ -112,10 +112,6 @@ it('builds a configurable integration snippet and copies it', async () => {
     'data-api-url="http://localhost:3000/api/events"',
   )
 
-  fireEvent.change(screen.getByLabelText('Website ID'), {
-    target: { value: 'my-store' },
-  })
-  expect(script?.textContent).toContain('data-website-id="my-store"')
   fireEvent.click(screen.getByRole('button', { name: 'Copy script' }))
 
   await waitFor(() =>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useAnalyticsStream } from '../../shared/useAnalyticsStream'
+import { useWebsites } from '../../shared/WebsiteContext'
 import {
   getPageViewsOverTime,
   getTrafficOverview,
@@ -16,7 +17,7 @@ type TrafficData = {
 
 const REFRESH_DELAY_MS = 200
 
-export function getFilters(period: TrafficPeriod) {
+export function getFilters(period: TrafficPeriod, websiteId = 'demo-store') {
   const to = new Date()
   const durationMs = {
     '24h': 24 * 60 * 60 * 1000,
@@ -26,13 +27,14 @@ export function getFilters(period: TrafficPeriod) {
   const from = new Date(to.getTime() - durationMs)
 
   return {
-    websiteId: 'demo-store',
+    websiteId,
     from: from.toISOString(),
     to: to.toISOString(),
   }
 }
 
 export function useTrafficOverview(period: TrafficPeriod) {
+  const { selectedWebsiteId } = useWebsites()
   const [data, setData] = useState<TrafficData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -40,7 +42,7 @@ export function useTrafficOverview(period: TrafficPeriod) {
   const refreshRef = useRef<(() => void) | null>(null)
 
   const connectionStatus = useAnalyticsStream(
-    'demo-store',
+    selectedWebsiteId,
     () => refreshRef.current?.(),
   )
 
@@ -62,7 +64,7 @@ export function useTrafficOverview(period: TrafficPeriod) {
       setError(null)
 
       try {
-        const filters = getFilters(period)
+        const filters = getFilters(period, selectedWebsiteId)
         const [overview, pageViewsOverTime] = await Promise.all([
           getTrafficOverview(filters, controller.signal),
           getPageViewsOverTime(filters, controller.signal),
@@ -111,7 +113,7 @@ export function useTrafficOverview(period: TrafficPeriod) {
       window.clearTimeout(refreshTimer)
       controller.abort()
     }
-  }, [period, retryCount])
+  }, [period, retryCount, selectedWebsiteId])
 
   return {
     data,

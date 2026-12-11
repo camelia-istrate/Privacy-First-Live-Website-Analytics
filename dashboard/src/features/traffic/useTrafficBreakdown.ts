@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useAnalyticsStream } from '../../shared/useAnalyticsStream'
+import { useWebsites } from '../../shared/WebsiteContext'
 import {
   getTopPages,
   getTrafficSources,
@@ -20,6 +21,7 @@ export function useTrafficBreakdown(
   period: TrafficPeriod,
   mode: BreakdownMode,
 ) {
+  const { selectedWebsiteId } = useWebsites()
   const [data, setData] = useState<BreakdownData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -27,7 +29,7 @@ export function useTrafficBreakdown(
   const refreshRef = useRef<(() => void) | null>(null)
 
   const connectionStatus = useAnalyticsStream(
-    'demo-store',
+    selectedWebsiteId,
     () => refreshRef.current?.(),
   )
 
@@ -49,7 +51,7 @@ export function useTrafficBreakdown(
       setError(null)
 
       try {
-        const filters = getFilters(period)
+        const filters = getFilters(period, selectedWebsiteId)
         if (mode === 'pages') {
           const result = await getTopPages(filters, 10, controller.signal)
           if (active) setData(result.pages)
@@ -99,7 +101,7 @@ export function useTrafficBreakdown(
       window.clearTimeout(refreshTimer)
       controller.abort()
     }
-  }, [period, mode, retryCount])
+  }, [period, mode, retryCount, selectedWebsiteId])
 
   return {
     data,

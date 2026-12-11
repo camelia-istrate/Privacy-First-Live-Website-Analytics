@@ -7,10 +7,10 @@ import {
   StatCard,
 } from '../../shared/components'
 import { useAnalyticsStream } from '../../shared/useAnalyticsStream'
+import { useWebsites } from '../../shared/WebsiteContext'
 import { getRealtimeStatistics, type RealtimeStatistics } from './realtimeApi'
 import './liveActivity.css'
 
-const WEBSITE_ID = 'demo-store'
 const REFRESH_INTERVAL_MS = 15_000
 const UPDATE_DELAY_MS = 200
 const connectionLabels = {
@@ -29,9 +29,10 @@ const eventTime = new Intl.DateTimeFormat(undefined, {
 })
 
 export default function LiveActivityPanel() {
+  const { selectedWebsiteId } = useWebsites()
   const [result, setResult] = useState<RealtimeStatistics | null>()
   const requestRefresh = useRef<(() => void) | null>(null)
-  const status = useAnalyticsStream(WEBSITE_ID, () =>
+  const status = useAnalyticsStream(selectedWebsiteId, () =>
     requestRefresh.current?.(),
   )
 
@@ -44,7 +45,7 @@ export default function LiveActivityPanel() {
     async function refresh() {
       loading = true
       try {
-        const data = await getRealtimeStatistics(WEBSITE_ID, controller.signal)
+        const data = await getRealtimeStatistics(selectedWebsiteId, controller.signal)
         if (!controller.signal.aborted) setResult(data)
       } catch {
         if (!controller.signal.aborted) setResult(null)
@@ -78,7 +79,7 @@ export default function LiveActivityPanel() {
       window.clearInterval(interval)
       window.clearTimeout(updateTimer)
     }
-  }, [])
+  }, [selectedWebsiteId])
 
   return (
     <>
