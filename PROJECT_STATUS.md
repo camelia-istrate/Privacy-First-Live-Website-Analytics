@@ -286,7 +286,12 @@ M2 — Traffic & Behavior Analytics
   - Refreshes statistics on SSE updates, after reconnection, and every 15 seconds to keep the five-minute window current.
   - Verified in Edge with Compose that adding a product to the bag updates Live Activity without a page reload. All 25 dashboard tests, build, and lint passed.
 
+- **M3-P2-06 — Live Behavior Dashboard Integration** (P2) — merged into `develop` in PR #54.
+  - Connected Navigation Paths and Conversion Funnels to SSE updates and reconnect refreshes.
+  - Groups consecutive notifications, keeps existing results visible during refresh, and preserves the selected period.
+  - Verified in Edge with Compose that a simulated order updated both pages without a reload while retaining the 24-hour filter. All 27 dashboard tests, build, and lint passed.
+
 ## Next Tasks
 
 - **M2-C-01 — Analytics Integration** (P1 and P2) — verify the dashboard in the browser with real storefront events and compare the results with PostgreSQL.
-- **M3-P2-06 — Live Behavior Dashboard Integration** (P2).
+- **M3-P2-07 — Real-Time Testing** (P2).
