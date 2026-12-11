@@ -281,10 +281,10 @@ M2 — Traffic & Behavior Analytics
   - Returns up to ten recent events with their type, path, and server receipt time. The response omits session and event IDs.
   - Documented the endpoint in Swagger and the backend README. All 115 backend tests, build, and lint passed. Verified time boundaries, ordering, and grouping against PostgreSQL.
 
-- **M3-P1-06 — Live Traffic Dashboard Integration** (P1) — implemented locally on `feature/live-traffic-dashboard`.
-  - Added a reusable dashboard SSE hook in `dashboard/src/shared/useAnalyticsUpdates.ts`, with connection status, website-scoped `analytics_updated` handling, automatic EventSource reconnection, and cleanup on unmount.
-  - Connected Traffic Overview, Top Pages, and Traffic Sources data hooks to refresh after relevant notifications. Notifications are debounced and reload with the currently selected period.
-  - Tests and build have not been run; manual verification is pending.
+- **M3-P1-06 — Live Traffic Dashboard Integration** (P1) — merged into `develop` in PR #55; updated to use the shared SSE client.
+  - Connected Traffic Overview, Top Pages, and Traffic Sources to website-scoped updates and reconnect refreshes through `useAnalyticsStream`.
+  - Debounces notification bursts, queues one refresh during an in-flight request, and retains the selected period for each refresh.
+  - Added dashboard tests for update batching, reconnection refreshes, and selected-period filters. All 30 dashboard tests passed and the production build succeeded; Vite reported a chunk-size warning for the 754 kB JavaScript bundle. Browser verification was completed manually by the user.
 - **M3-P2-04 — Shared SSE Frontend Client** (P2) — merged into `develop` in PR #52.
   - Added the shared `useAnalyticsStream` hook with website-scoped updates, connection states, and a refresh signal after native reconnection.
   - Closes the stream on unmount or website change. Documented usage in the dashboard README.

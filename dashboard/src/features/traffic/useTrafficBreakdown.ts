@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
-import { useAnalyticsUpdates } from '../../shared/useAnalyticsUpdates'
+import { useEffect, useRef, useState } from 'react'
+import { useAnalyticsStream } from '../../shared/useAnalyticsStream'
 import {
   getTopPages,
   getTrafficSources,
@@ -14,6 +14,8 @@ import {
 type BreakdownMode = 'pages' | 'sources'
 type BreakdownData = TopPage[] | ReferrerSource[]
 
+const REFRESH_DELAY_MS = 200
+
 export function useTrafficBreakdown(
   period: TrafficPeriod,
   mode: BreakdownMode,
@@ -22,20 +24,27 @@ export function useTrafficBreakdown(
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [retryCount, setRetryCount] = useState(0)
-  const [updateCount, setUpdateCount] = useState(0)
-  const handleAnalyticsUpdate = useCallback(() => {
-    setUpdateCount((count) => count + 1)
-  }, [])
-  const connectionStatus = useAnalyticsUpdates(
+  const refreshRef = useRef<(() => void) | null>(null)
+
+  const connectionStatus = useAnalyticsStream(
     'demo-store',
-    handleAnalyticsUpdate,
+    () => refreshRef.current?.(),
   )
 
   useEffect(() => {
     const controller = new AbortController()
     let active = true
+    let requestInFlight = false
+    let refreshQueued = false
+    let refreshTimer: number | undefined
 
     async function load() {
+      if (requestInFlight) {
+        refreshQueued = true
+        return
+      }
+
+      requestInFlight = true
       setLoading(true)
       setError(null)
 
@@ -57,19 +66,40 @@ export function useTrafficBreakdown(
           )
         }
       } finally {
+        requestInFlight = false
         if (active) {
           setLoading(false)
+          if (refreshQueued) {
+            refreshQueued = false
+            scheduleRefresh()
+          }
         }
       }
     }
 
+    function scheduleRefresh() {
+      if (requestInFlight) {
+        refreshQueued = true
+        return
+      }
+
+      window.clearTimeout(refreshTimer)
+      refreshTimer = window.setTimeout(() => {
+        refreshTimer = undefined
+        void load()
+      }, REFRESH_DELAY_MS)
+    }
+
+    refreshRef.current = scheduleRefresh
     void load()
 
     return () => {
       active = false
+      refreshRef.current = null
+      window.clearTimeout(refreshTimer)
       controller.abort()
     }
-  }, [period, mode, retryCount, updateCount])
+  }, [period, mode, retryCount])
 
   return {
     data,
