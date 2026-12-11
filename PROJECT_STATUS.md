@@ -311,6 +311,11 @@ M2 — Traffic & Behavior Analytics
 
 ## Next Tasks
 
+- **M4-P1-03 — Statistics Export** (P1) — implemented and manually verified on `feature/statistics-export`; merge pending.
+  - Added a CSV export to Traffic overview for the selected website and period, including overview totals, daily page views, traffic sources, and up to 100 top pages.
+  - CSV contains aggregated statistics and filter metadata; it excludes session identifiers and raw events. Text fields are escaped for CSV and protected against spreadsheet formula interpretation.
+  - Manually verified that the dashboard downloads the CSV successfully. All 30 dashboard tests pass and the production build succeeds; Vite reports a non-blocking large-chunk warning.
+
 - **M4-P1-01 — Website Management API** (P1) — merged into `develop` in PR #59; API exercised during M4-P1-02 manual verification.
   - Added `GET /api/websites` and `POST /api/websites` with hostname validation, lowercase normalization, and generated domain-based IDs with a random suffix.
   - Registered the routes in Express and documented the endpoints in OpenAPI and the backend README. The existing Prisma `Website` model supports the API, so no database migration was needed.
