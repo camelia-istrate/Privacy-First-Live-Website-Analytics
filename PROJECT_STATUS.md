@@ -316,6 +316,11 @@ M2 — Traffic & Behavior Analytics
 
 ## Next Tasks
 
+- **M5-P1-01 — Backend & SDK Final Testing** (P1) — implemented and verified locally on `feature/backend-sdk-final-testing`; merge pending.
+  - Existing backend tests cover the Event Collector, Session Management, Traffic Analytics, Privacy Management, and serving `/tracker.js`.
+  - Added SDK tests for initial and SPA page views, privacy-filtered payloads, allowed event types, session reuse and expiration, blocked storage, missing configuration, and collector network failures.
+  - All 136 backend tests pass across 17 files, including the 8 new SDK tests. `npm.cmd run build` completed its Prisma Client generation and TypeScript compilation without reported errors.
+
 - **M4-P2-02 — Custom Funnel Builder** (P2) — implement the dashboard UI for choosing ordered event steps, saving a funnel, and viewing its results.
 
 - **M4-P1-03 — Statistics Export** (P1) — implemented and manually verified on `feature/statistics-export`; merge pending.
