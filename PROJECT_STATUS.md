@@ -319,6 +319,11 @@ M2 — Traffic & Behavior Analytics
   - Connected the selected funnel to the selected website and reporting period; results refresh through the existing SSE hook. Preserved the standard funnel view.
   - `git diff --check` passed; dashboard tests and build were not run.
 
+- **M4-P2-03 — Traffic Simulator** (P2) — merged into `develop` in PR #66.
+  - Added a dashboard simulator that generates varied visitor journeys, including short visits, product browsing, cart and checkout abandonment, and simulated purchases.
+  - Sends events through the existing collector to a separate `Traffic Simulator` website. Session count and event interval are configurable; users can stop a run and see its progress.
+  - Prettier and `git diff --check` passed; dashboard tests and build were not run.
+
 ## Next Tasks
 
 - **M5-P1-01 — Backend & SDK Final Testing** (P1) — implemented and verified locally on `feature/backend-sdk-final-testing`; merge pending.
@@ -326,7 +331,11 @@ M2 — Traffic & Behavior Analytics
   - Added SDK tests for initial and SPA page views, privacy-filtered payloads, allowed event types, session reuse and expiration, blocked storage, missing configuration, and collector network failures.
   - All 136 backend tests pass across 17 files, including the 8 new SDK tests. `npm.cmd run build` completed its Prisma Client generation and TypeScript compilation without reported errors.
 
-- **M4-P2-03 — Traffic Simulator** (P2) — add configurable synthetic sessions and journeys that simulate abandonment and conversion for demos and testing.
+- **M4-C-01 — Authentication & Authorization Decision** (P1 and P2) — decide whether independent owners are in scope; if so, design authentication, authorization, and data isolation before presenting multi-website support as secure multi-tenancy.
+
+- **M4-C-02 — Extensions Integration** (P1 and P2) — integrate and review the optional extensions for compatibility with the MVP, privacy impact, and documentation.
+
+- **M5-P2-01 — Behavior & Realtime Final Testing** (P2) — verify the demo store, Navigation Paths, Conversion Funnels, SSE, and Live Activity, then address integration issues.
 
 - **M4-P1-03 — Statistics Export** (P1) — implemented and manually verified on `feature/statistics-export`; merge pending.
   - Added a CSV export to Traffic overview for the selected website and period, including overview totals, daily page views, traffic sources, and up to 100 top pages.
