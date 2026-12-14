@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { useLiveBehaviorData } from '../features/behavior/useLiveBehaviorData'
 import LiveActivityPanel from '../features/realtime/LiveActivityPanel'
 import ConversionFunnelPanel from '../features/funnels/ConversionFunnelPanel'
+import CustomFunnelBuilder from '../features/funnels/CustomFunnelBuilder'
 import PrivacyCenterPage from '../features/privacy/PrivacyCenterPage'
 import WebsiteIntegrationPage from '../features/privacy/WebsiteIntegrationPage'
 import WebsiteManagementPage from '../features/websites/WebsiteManagementPage'
@@ -470,7 +471,7 @@ export function ConversionFunnelsPage() {
       <PageHeading
         eyebrow="Behavior"
         title="Conversion funnels"
-        description="See how many sessions reach each stage and where visitors stop."
+        description="Explore the standard funnel or create a custom event sequence for your website."
       >
         <PeriodFilter
           defaultValue={period}
@@ -478,6 +479,7 @@ export function ConversionFunnelsPage() {
         />
       </PageHeading>
       <ConversionFunnelPanel period={period} />
+      <CustomFunnelBuilder period={period} />
     </>
   )
 }
