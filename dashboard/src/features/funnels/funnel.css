@@ -25,3 +25,344 @@
 .funnel-table thead th:not(:first-child) {
   text-align: right;
 }
+
+.custom-funnel-builder {
+  display: grid;
+  gap: 15px;
+  margin-top: 26px;
+}
+
+.custom-funnel-heading,
+.custom-results-heading,
+.funnel-editor-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.custom-funnel-heading h2 {
+  margin: 0;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: 19px;
+  letter-spacing: -.5px;
+}
+
+.custom-funnel-heading p,
+.custom-results-heading p {
+  margin: 5px 0 0;
+  color: var(--color-muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.section-eyebrow {
+  margin: 0 0 5px;
+  color: var(--color-green);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.custom-funnel-layout {
+  display: grid;
+  grid-template-columns: minmax(270px, .82fr) minmax(0, 1.18fr);
+  align-items: start;
+  gap: 14px;
+}
+
+.custom-funnel-sidebar {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.custom-funnel-sidebar .content-panel,
+.custom-funnel-results {
+  min-height: 0;
+}
+
+.custom-funnel-sidebar h3,
+.custom-results-heading h3,
+.funnel-editor-heading h3 {
+  margin: 0;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.button-primary,
+.button-secondary {
+  min-height: 36px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-green-dark);
+  border-radius: 8px;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.button-primary {
+  background: var(--color-green-dark);
+  color: #fff;
+}
+
+.button-secondary {
+  background: #fff;
+  color: var(--color-green-dark);
+}
+
+.button-primary:hover:not(:disabled) {
+  background: var(--color-green);
+}
+
+.button-secondary:hover:not(:disabled) {
+  background: var(--color-green-soft);
+}
+
+.button-primary:disabled,
+.button-secondary:disabled,
+.funnel-step-actions button:disabled,
+.saved-funnel-actions button:disabled {
+  cursor: not-allowed;
+  opacity: .48;
+}
+
+.saved-funnel-list,
+.funnel-step-list {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.saved-funnel {
+  display: grid;
+  gap: 7px;
+  padding: 9px;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+}
+
+.saved-funnel.is-selected {
+  border-color: #b7d9ca;
+  background: #f7fbf8;
+}
+
+.saved-funnel-select {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.saved-funnel-select strong {
+  overflow: hidden;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.saved-funnel-select span {
+  flex: 0 0 auto;
+  color: var(--color-muted);
+  font-size: 9px;
+}
+
+.saved-funnel-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.saved-funnel-actions button,
+.text-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-green-dark);
+  font-size: 9px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.saved-funnel-actions button:last-child {
+  color: #a23d3d;
+}
+
+.custom-funnel-empty-list,
+.custom-funnel-empty-results {
+  margin: 13px 0 0;
+  color: var(--color-muted);
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.funnel-editor {
+  display: grid;
+  gap: 14px;
+}
+
+.funnel-name-field {
+  display: grid;
+  gap: 6px;
+  color: var(--color-ink);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.funnel-name-field input,
+.funnel-step-row select {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 7px;
+  background: #fff;
+  color: var(--color-ink);
+  font-size: 10px;
+}
+
+.funnel-step-editor {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.funnel-step-editor legend {
+  padding: 0;
+  color: var(--color-ink);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.funnel-step-row {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+}
+
+.funnel-step-number {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border-radius: 7px;
+  background: var(--color-green-soft);
+  color: var(--color-green-dark);
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.funnel-step-actions {
+  display: flex;
+  gap: 3px;
+}
+
+.funnel-step-actions button {
+  display: grid;
+  width: 25px;
+  height: 27px;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--color-ink);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.funnel-step-actions button:last-child {
+  color: #a23d3d;
+}
+
+.add-funnel-step {
+  margin-top: 10px;
+}
+
+.funnel-save-button {
+  justify-self: start;
+}
+
+.funnel-feedback {
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.funnel-feedback.is-error {
+  color: #a23d3d;
+}
+
+.funnel-feedback.is-success {
+  color: var(--color-green-dark);
+}
+
+.selected-funnel-name {
+  max-width: 45%;
+  overflow: hidden;
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: var(--color-green-soft);
+  color: var(--color-green-dark);
+  font-size: 9px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.custom-funnel-results .funnel-results {
+  margin-top: 14px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 850px) {
+  .custom-funnel-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .custom-funnel-heading,
+  .custom-results-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .custom-funnel-heading > .button-secondary {
+    width: 100%;
+  }
+
+  .selected-funnel-name {
+    max-width: 100%;
+  }
+
+  .funnel-step-row {
+    grid-template-columns: 22px minmax(0, 1fr);
+  }
+
+  .funnel-step-actions {
+    grid-column: 2;
+  }
+}
