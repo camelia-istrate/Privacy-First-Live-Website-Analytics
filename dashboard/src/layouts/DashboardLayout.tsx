@@ -17,6 +17,7 @@ const navigationItems: NavigationItem[] = [
   { to: '/navigation', label: 'Navigation paths', abbreviation: 'NP' },
   { to: '/funnels', label: 'Conversion funnels', abbreviation: 'CF' },
   { to: '/live', label: 'Live activity', abbreviation: 'LA' },
+  { to: '/simulator', label: 'Traffic simulator', abbreviation: 'SIM' },
 ]
 
 const workspaceItems: NavigationItem[] = [
@@ -54,7 +55,11 @@ export default function DashboardLayout() {
   return (
     <div className="dashboard-shell">
       <aside className="dashboard-sidebar">
-        <Link className="dashboard-brand" to="/" aria-label="Privacy First home">
+        <Link
+          className="dashboard-brand"
+          to="/"
+          aria-label="Privacy First home"
+        >
           <span className="brand-mark" aria-hidden="true">
             <svg viewBox="0 0 32 32" fill="none">
               <path
@@ -92,7 +97,9 @@ export default function DashboardLayout() {
         </div>
 
         <div className="sidebar-footer">
-          <span className="sidebar-footer-mark" aria-hidden="true">PF</span>
+          <span className="sidebar-footer-mark" aria-hidden="true">
+            PF
+          </span>
           <span>
             <strong>Privacy by design</strong>
             <small>Simple, respectful analytics</small>
@@ -108,11 +115,29 @@ export default function DashboardLayout() {
           </div>
           <BackendConnectionStatus />
           <label className="website-selector" aria-label="Select website">
-            <span className="website-avatar" aria-hidden="true">{(selectedWebsite?.name ?? selectedWebsiteId).slice(0, 1).toUpperCase()}</span>
-            <span className="website-selector-copy"><small>WEBSITE</small>
-              <select aria-label="Selected website" value={selectedWebsiteId} disabled={loading || websites.length === 0} onChange={(event) => selectWebsite(event.target.value)}>
-                {websites.length === 0 && <option value={selectedWebsiteId}>{loading ? 'Loading websites…' : selectedWebsiteId}</option>}
-                {websites.map((website) => <option key={website.id} value={website.id}>{website.name}</option>)}
+            <span className="website-avatar" aria-hidden="true">
+              {(selectedWebsite?.name ?? selectedWebsiteId)
+                .slice(0, 1)
+                .toUpperCase()}
+            </span>
+            <span className="website-selector-copy">
+              <small>WEBSITE</small>
+              <select
+                aria-label="Selected website"
+                value={selectedWebsiteId}
+                disabled={loading || websites.length === 0}
+                onChange={(event) => selectWebsite(event.target.value)}
+              >
+                {websites.length === 0 && (
+                  <option value={selectedWebsiteId}>
+                    {loading ? 'Loading websites…' : selectedWebsiteId}
+                  </option>
+                )}
+                {websites.map((website) => (
+                  <option key={website.id} value={website.id}>
+                    {website.name}
+                  </option>
+                ))}
               </select>
             </span>
           </label>
