@@ -324,6 +324,11 @@ M2 — Traffic & Behavior Analytics
   - Sends events through the existing collector to a separate `Traffic Simulator` website. Session count and event interval are configurable; users can stop a run and see its progress.
   - Prettier and `git diff --check` passed; dashboard tests and build were not run.
 
+- **M5-P2-01 — Behavior & Realtime Final Testing** (P2) — merged into `develop` in PR #69.
+  - Verified the demo store, Navigation Paths, standard and custom Conversion Funnels, SSE, and Live Activity. Applied the missing custom-funnels migration to the local database and verified the custom-funnel create, list, update, results, and delete flow; temporary test data was removed.
+  - Fixed the custom-funnel loading state during retries and added regression tests. Corrected CSV formula protection so empty cells remain empty, and updated dashboard test mocks for the custom-funnel API.
+  - Dashboard tests (32), demo-website tests (9), and backend tests (136) passed. Dashboard, demo-website, and backend lint/build checks passed; PostgreSQL behavior and SSE verification scripts passed. Vite reports a non-blocking large dashboard chunk warning.
+
 ## Next Tasks
 
 - **M5-P1-01 — Backend & SDK Final Testing** (P1) — implemented and verified locally on `feature/backend-sdk-final-testing`; merge pending.
@@ -345,8 +350,6 @@ M2 — Traffic & Behavior Analytics
 - **M4-C-01 — Authentication & Authorization Decision** (P1 and P2) — decide whether independent owners are in scope; if so, design authentication, authorization, and data isolation before presenting multi-website support as secure multi-tenancy.
 
 - **M4-C-02 — Extensions Integration** (P1 and P2) — integrate and review the optional extensions for compatibility with the MVP, privacy impact, and documentation.
-
-- **M5-P2-01 — Behavior & Realtime Final Testing** (P2) — verify the demo store, Navigation Paths, Conversion Funnels, SSE, and Live Activity, then address integration issues.
 
 - **M4-P1-03 — Statistics Export** (P1) — implemented and manually verified on `feature/statistics-export`; merge pending.
   - Added a CSV export to Traffic overview for the selected website and period, including overview totals, daily page views, traffic sources, and up to 100 top pages.
