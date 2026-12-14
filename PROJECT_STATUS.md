@@ -2,7 +2,7 @@
 
 ## Current Milestone
 
-M2 — Traffic & Behavior Analytics
+M5 — Testing & Final Delivery
 
 ## Completed Tasks
 
@@ -333,6 +333,11 @@ M2 — Traffic & Behavior Analytics
   - Expanded `docs/technical-documentation.md` with the Navigation Paths and Conversion Funnel algorithms, custom funnel endpoints, SSE and Live Activity flow, and the demo storefront routes and event mapping.
   - Clarified analytics interval semantics, funnel conversion and drop-off rates, API validation behavior, realtime limitations, and the demo store's in-memory cart and simulated checkout.
   - Updated the documentation catalog in the root README. `git diff --check` passed; no tests were run for this documentation-only change.
+
+- **M5-P2-03 — Behavior & Realtime UI Review** (P2) — merged into `develop` in PR #71.
+  - Reviewed Navigation Paths, standard and custom Conversion Funnels, and Live Activity, including charts, period filters, responsive layouts, and live connection status.
+  - Added distinct visual states for the live connection, improved narrow-screen page heading and filter sizing, and made funnel tables horizontally scrollable and keyboard-accessible.
+  - All 32 dashboard tests passed; dashboard lint and build passed. Vite reports a non-blocking large dashboard chunk warning.
 
 ## Next Tasks
 
