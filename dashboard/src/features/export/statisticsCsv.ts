@@ -11,7 +11,18 @@ function escapeCell(value: string | number) {
   let text = String(value)
 
   // Prevent spreadsheet applications from evaluating exported text as a formula.
-  if (/^[\u0000-\u0020]*[=+@-]/.test(text)) {
+  let firstVisibleCharacter = 0
+  while (
+    firstVisibleCharacter < text.length &&
+    text.charCodeAt(firstVisibleCharacter) <= 0x20
+  ) {
+    firstVisibleCharacter += 1
+  }
+
+  if (
+    firstVisibleCharacter < text.length &&
+    '=+@-'.includes(text[firstVisibleCharacter])
+  ) {
     text = `'${text}`
   }
 

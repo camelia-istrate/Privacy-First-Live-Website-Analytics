@@ -35,7 +35,10 @@ export default function CustomFunnelBuilder({
   const [editingFunnelId, setEditingFunnelId] = useState<string | null>(null)
   const [name, setName] = useState('')
   const [steps, setSteps] = useState<FunnelEventType[]>(initialSteps)
-  const [loading, setLoading] = useState(true)
+  const [loadedRequest, setLoadedRequest] = useState<{
+    websiteId: string
+    retryCount: number
+  } | null>(null)
   const [loadError, setLoadError] = useState(false)
   const [retryCount, setRetryCount] = useState(0)
   const [saving, setSaving] = useState(false)
@@ -45,24 +48,25 @@ export default function CustomFunnelBuilder({
 
   useEffect(() => {
     const controller = new AbortController()
-    setLoading(true)
-    setLoadError(false)
-    setActionError(null)
-    setNotice(null)
 
     getCustomFunnels(selectedWebsiteId, controller.signal)
       .then((items) => {
+        if (controller.signal.aborted) return
         setFunnels(items)
+        setLoadedRequest({ websiteId: selectedWebsiteId, retryCount })
+        setLoadError(false)
         setSelectedFunnelId(items[0]?.id ?? null)
         setEditingFunnelId(null)
         setName('')
         setSteps(initialSteps)
+        setActionError(null)
+        setNotice(null)
       })
       .catch(() => {
-        if (!controller.signal.aborted) setLoadError(true)
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoading(false)
+        if (!controller.signal.aborted) {
+          setLoadedRequest({ websiteId: selectedWebsiteId, retryCount })
+          setLoadError(true)
+        }
       })
 
     return () => controller.abort()
@@ -105,13 +109,16 @@ export default function CustomFunnelBuilder({
 
   function removeStep(position: number) {
     setSteps((current) =>
-      current.length <= 2 ? current : current.filter((_, index) => index !== position),
+      current.length <= 2
+        ? current
+        : current.filter((_, index) => index !== position),
     )
   }
 
   async function saveFunnel(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (name.trim().length === 0 || steps.length < 2 || steps.length > 10) return
+    if (name.trim().length === 0 || steps.length < 2 || steps.length > 10)
+      return
 
     setSaving(true)
     setActionError(null)
@@ -138,7 +145,9 @@ export default function CustomFunnelBuilder({
       setSteps(saved.steps.map(({ eventType }) => eventType))
       setNotice(editingFunnelId ? 'Funnel changes saved.' : 'Funnel created.')
     } catch {
-      setActionError('Could not save this funnel. Check the API connection and try again.')
+      setActionError(
+        'Could not save this funnel. Check the API connection and try again.',
+      )
     } finally {
       setSaving(false)
     }
@@ -160,13 +169,20 @@ export default function CustomFunnelBuilder({
       if (editingFunnelId === funnel.id) startNewFunnel()
       setNotice('Funnel deleted.')
     } catch {
-      setActionError('Could not delete this funnel. Check the API connection and try again.')
+      setActionError(
+        'Could not delete this funnel. Check the API connection and try again.',
+      )
     } finally {
       setDeletingId(null)
     }
   }
 
-  if (loading) return <LoadingState label="Loading custom funnels" />
+  if (
+    loadedRequest?.websiteId !== selectedWebsiteId ||
+    loadedRequest.retryCount !== retryCount
+  ) {
+    return <LoadingState label="Loading custom funnels" />
+  }
 
   if (loadError) {
     return (
@@ -180,12 +196,18 @@ export default function CustomFunnelBuilder({
   const selectedFunnel = funnels.find(({ id }) => id === selectedFunnelId)
 
   return (
-    <section className="custom-funnel-builder" aria-labelledby="custom-funnel-title">
+    <section
+      className="custom-funnel-builder"
+      aria-labelledby="custom-funnel-title"
+    >
       <div className="custom-funnel-heading">
         <div>
           <p className="section-eyebrow">Your configuration</p>
           <h2 id="custom-funnel-title">Custom funnels</h2>
-          <p>Choose an ordered sequence of events to measure a conversion journey.</p>
+          <p>
+            Choose an ordered sequence of events to measure a conversion
+            journey.
+          </p>
         </div>
         <button
           className="button-secondary"
@@ -199,7 +221,10 @@ export default function CustomFunnelBuilder({
 
       <div className="custom-funnel-layout">
         <div className="custom-funnel-sidebar">
-          <section className="content-panel" aria-labelledby="saved-funnels-title">
+          <section
+            className="content-panel"
+            aria-labelledby="saved-funnels-title"
+          >
             <h3 id="saved-funnels-title">Saved funnels</h3>
             {funnels.length === 0 ? (
               <p className="custom-funnel-empty-list">
@@ -277,7 +302,10 @@ export default function CustomFunnelBuilder({
                 {steps.map((eventType, position) => (
                   <li className="funnel-step-row" key={position}>
                     <span className="funnel-step-number">{position + 1}</span>
-                    <label className="visually-hidden" htmlFor={`funnel-step-${position}`}>
+                    <label
+                      className="visually-hidden"
+                      htmlFor={`funnel-step-${position}`}
+                    >
                       Event for step {position + 1}
                     </label>
                     <select
@@ -285,7 +313,10 @@ export default function CustomFunnelBuilder({
                       value={eventType}
                       disabled={saving}
                       onChange={(event) =>
-                        updateStep(position, event.target.value as FunnelEventType)
+                        updateStep(
+                          position,
+                          event.target.value as FunnelEventType,
+                        )
                       }
                     >
                       {eventOptions.map((option) => (
@@ -333,25 +364,44 @@ export default function CustomFunnelBuilder({
               </button>
             </fieldset>
 
-            {actionError && <p className="funnel-feedback is-error" role="alert">{actionError}</p>}
-            {notice && <p className="funnel-feedback is-success" role="status">{notice}</p>}
+            {actionError && (
+              <p className="funnel-feedback is-error" role="alert">
+                {actionError}
+              </p>
+            )}
+            {notice && (
+              <p className="funnel-feedback is-success" role="status">
+                {notice}
+              </p>
+            )}
             <button
               className="button-primary funnel-save-button"
               type="submit"
               disabled={saving || name.trim().length === 0 || steps.length < 2}
             >
-              {saving ? 'Saving…' : editingFunnelId ? 'Save changes' : 'Save funnel'}
+              {saving
+                ? 'Saving…'
+                : editingFunnelId
+                  ? 'Save changes'
+                  : 'Save funnel'}
             </button>
           </form>
         </div>
 
-        <section className="content-panel custom-funnel-results" aria-labelledby="custom-results-title">
+        <section
+          className="content-panel custom-funnel-results"
+          aria-labelledby="custom-results-title"
+        >
           <div className="custom-results-heading">
             <div>
               <h3 id="custom-results-title">Funnel results</h3>
               <p>Results use the selected website and reporting period.</p>
             </div>
-            {selectedFunnel && <span className="selected-funnel-name">{selectedFunnel.name}</span>}
+            {selectedFunnel && (
+              <span className="selected-funnel-name">
+                {selectedFunnel.name}
+              </span>
+            )}
           </div>
           {selectedFunnel ? (
             <CustomFunnelResultsPanel
