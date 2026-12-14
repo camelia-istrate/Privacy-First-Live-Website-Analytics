@@ -2,6 +2,8 @@
 
 Backendul folosește Node.js, Express, TypeScript, Prisma și PostgreSQL.
 
+Pentru detalii despre Tracking SDK, integrarea într-un website, schema bazei de date, API, regulile de privacy și limitările tehnice, consultă [documentația tehnică](../docs/technical-documentation.md).
+
 ## Rute API disponibile
 
 | Metodă | Rută                                            | Descriere                                                            |
