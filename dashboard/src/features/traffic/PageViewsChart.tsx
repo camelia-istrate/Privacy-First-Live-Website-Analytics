@@ -51,7 +51,7 @@ export default function PageViewsChart({ data }: { data: PageViewPoint[] }) {
             name="Page views"
             stroke="#147d63"
             strokeWidth={2.5}
-            dot={false}
+            dot={formattedData.length === 1 ? { r: 3 } : false}
             activeDot={{ r: 4 }}
           />
         </LineChart>

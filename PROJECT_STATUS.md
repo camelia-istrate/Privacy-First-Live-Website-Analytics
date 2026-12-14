@@ -336,6 +336,11 @@ M2 — Traffic & Behavior Analytics
   - Linked the technical documentation from the root README and backend README.
   - The user ran the application test suites in separate terminals; results were not reported here. No tests were run as part of this documentation change.
 
+- **M5-P1-03 — Traffic & Privacy UI Review** (P1) — implemented and manually verified locally on `feature/traffic-privacy-ui-review`; merge pending.
+  - Reviewed the Traffic Overview, Top Pages, Traffic Sources, Privacy Center, and Website Integration pages, including displayed statistics, period filters, responsive layouts, and loading, error, and empty states.
+  - Updated the page views chart to show a data point when the selected interval contains only one daily value.
+  - The user manually verified the UI and confirmed that everything works as expected.
+
 - **M4-P2-02 — Custom Funnel Builder** (P2) — implement the dashboard UI for choosing ordered event steps, saving a funnel, and viewing its results.
 - **M4-C-01 — Authentication & Authorization Decision** (P1 and P2) — decide whether independent owners are in scope; if so, design authentication, authorization, and data isolation before presenting multi-website support as secure multi-tenancy.
 
