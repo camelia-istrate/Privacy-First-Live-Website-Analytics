@@ -80,7 +80,85 @@ Backend-ul rulează implicit pe portul `3000`. Răspunsurile JSON de succes folo
 | `GET` | `/api/websites` | Listează website-urile înregistrate. |
 | `POST` | `/api/websites` | Înregistrează un website pe baza numelui și domeniului. |
 
-Filtrele de analytics folosesc `websiteId`, `from` și `to` unde sunt aplicabile. Intervalele sunt semi-deschise `[from, to)` și analytics-ul este calculat în UTC. Unele endpoint-uri folosesc implicit website-ul `demo-store` și ultimele șapte zile; limitele și comportamentul exact sunt descrise în Swagger.
+Filtrele de analytics folosesc date ISO 8601 cu fus orar. Pentru rutele bazate pe `analyticsQuerySchema`, `websiteId` implicit este `demo-store`; fără date explicite se folosește ultima săptămână până la momentul cererii. Dacă trimiți o singură limită, cealaltă este calculată la șapte zile distanță. `from` trebuie să fie anterior lui `to`. Rutele de configurare și rezultate pentru funnel-uri personalizate cer explicit `websiteId`.
+
+## Algoritmul Navigation Paths
+
+`GET /api/analytics/paths` selectează sesiunile website-ului al căror `startedAt` se află în intervalul semi-deschis `[from, to)`. Pentru aceste sesiuni ia evenimentele `page_view` cu `timestamp < to`; limita inferioară se aplică datei de început a sesiunii, nu separat timestamp-ului fiecărui eveniment. Prin urmare, sunt incluse și page view-urile anterioare lui `from` ale unei sesiuni care a început în interval.
+
+Evenimentele sunt ordonate după `timestamp`, apoi `receivedAt` și ID-ul evenimentului, pentru o ordine deterministă în caz de timestamp-uri egale. Căile evenimentelor formează secvența fiecărei sesiuni; vizitele repetate la aceeași cale rămân în secvență. Apoi, secvențele identice sunt grupate, iar `sessionCount` arată câte sesiuni au urmat exact acea secvență. `lastObservedPage` este ultima cale din secvență. Răspunsul este ordonat descrescător după `sessionCount` și limitat de `limit` (implicit 10, interval permis 1–100).
+
+Un element din `data.paths` are forma:
+
+```json
+{
+  "path": ["/", "/products", "/products/clay-vase", "/cart"],
+  "sessionCount": 3,
+  "lastObservedPage": "/cart"
+}
+```
+
+## Algoritmul Conversion Funnels
+
+Funnel-ul standard, returnat de `GET /api/analytics/funnel`, folosește secvența `page_view` → `product_view` → `add_to_cart` → `checkout_started` → `purchase`. Aplică aceleași reguli de interval pentru sesiuni și timestamp-uri descrise mai sus. Evenimentele relevante sunt ordonate după `timestamp`, `receivedAt` și ID.
+
+Calculul ține pentru fiecare sesiune poziția următorului pas așteptat. Când apare tipul de eveniment așteptat, sesiunea avansează la pasul următor și este numărată o singură dată la acel pas. Evenimentele dintre pașii configurați sunt ignorate; pașii trebuie să apară în ordine, dar nu trebuie să fie consecutivi. O sesiune care abandonează funnel-ul rămâne numărată la ultimul pas atins.
+
+Pentru fiecare etapă, `dropOffRate` este `(sesiuni la etapa anterioară − sesiuni la etapa curentă) / sesiuni la etapa anterioară × 100`. Pentru prima etapă sau când etapa anterioară are zero sesiuni, rata este `null`. `conversionRate` este `sesiuni care au ajuns la ultima etapă / sesiuni care au intrat în prima etapă × 100`; este `null` dacă nicio sesiune nu a intrat în funnel.
+
+Funnel-urile configurate sunt salvate separat pentru fiecare website. API-ul acceptă nume de 1–100 de caractere și între 2 și 10 pași ordonați. Tipurile permise sunt `page_view`, `product_view`, `add_to_cart`, `remove_from_cart`, `checkout_started` și `purchase`.
+
+De exemplu, o configurație de cumpărare poate fi creată astfel:
+
+```json
+{
+  "websiteId": "demo-store",
+  "name": "Product purchase",
+  "steps": [
+    { "eventType": "product_view" },
+    { "eventType": "add_to_cart" },
+    { "eventType": "purchase" }
+  ]
+}
+```
+
+| Metodă și rută                                                        | Utilizare                                                                                |
+| --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `GET /api/funnels?websiteId=...`                                      | Listează configurațiile website-ului, cele mai recent create primele.                    |
+| `POST /api/funnels`                                                   | Creează o configurație; corpul conține `websiteId`, `name` și `steps`. Returnează `201`. |
+| `PUT /api/funnels/{funnelId}`                                         | Înlocuiește numele și întreaga secvență de pași; corpul include website-ul.              |
+| `DELETE /api/funnels/{funnelId}?websiteId=...`                        | Șterge configurația numai dacă aparține website-ului indicat.                            |
+| `GET /api/analytics/funnels/{funnelId}?websiteId=...&from=...&to=...` | Calculează rezultatele funnel-ului configurat pentru intervalul selectat.                |
+
+ID-urile funnel-urilor trebuie să fie UUID-uri. Rutele de listare, ștergere și rezultate cer `websiteId`; rutele de salvare verifică existența website-ului. Validările invalide întorc `400`. Crearea sau actualizarea întoarce `404` pentru un website inexistent; rezultatele întorc `404` dacă funnel-ul nu aparține website-ului indicat, iar ștergerea întoarce `404` dacă nu găsește o configurație pentru perechea funnel-website. Listarea unui ID de website valid sintactic, dar inexistent, întoarce o listă goală. Configurațiile returnate includ ID-ul, website-ul, numele, data creării și pașii ordonați. Rezultatele păstrează ordinea pașilor și includ `position`, `eventType`, `sessions` și `dropOffRate`; `conversionRate` este la nivelul funnel-ului. Schema HTTP completă este disponibilă în Swagger UI la `/api/docs`.
+
+## SSE și activitatea în timp real
+
+Fluxul live transmite notificări, nu statistici complete. Pentru un eveniment acceptat, `POST /api/events` îl validează și îl persistă, apoi întoarce `201` și publică o notificare pentru website-ul respectiv. Evenimentele respinse sau duplicate nu publică notificări. Mesajul SSE are numele `analytics_updated` și payload-ul minimal `{"websiteId":"demo-store"}`; nu conține sesiunea sau detaliile evenimentului.
+
+`GET /api/analytics/live?websiteId=...` ține deschisă conexiunea pentru website-ul selectat (`demo-store` dacă parametrul lipsește). Serverul trimite comentariul `: connected` la conectare și un `: heartbeat` la fiecare 15 secunde. Abonații sunt păstrați într-o hartă în memoria procesului, separată pe website; la închiderea conexiunii abonamentul este eliminat. Dacă un client citește prea lent, conexiunea este închisă în loc să acumuleze mesaje în buffer.
+
+Dashboard-ul folosește browserul `EventSource`, actualizează starea conexiunii și ignoră notificările pentru alt `websiteId`. La `analytics_updated` sau după reconectare, reîncarcă datele prin endpointurile REST relevante. Mesajul SSE este doar un semnal de refresh: nu există replay durabil al notificărilor pierdute. Pentru statisticile Live Activity, `GET /api/analytics/realtime?websiteId=...` calculează o fereastră mobilă de cinci minute folosind `receivedAt` de pe server. Răspunsul include sesiuni distincte active, numărul total de evenimente, evenimente pe minute UTC (inclusiv minute fără activitate) și cel mult zece evenimente recente, fără ID-uri de sesiune sau eveniment.
+
+Fluxul și statisticile live sunt locale unei instanțe backend. La restart sau când există mai multe instanțe fără un broker comun, notificările din memoria procesului se pierd sau nu ajung la abonații altor instanțe.
+
+## Magazinul demonstrativ
+
+Magazinul Fieldnotes este o aplicație React Router cu produse fictive, definite local, și un coș gestionat de `CartProvider`. Rutele sunt `/`, `/products`, `/products/:id`, `/cart`, `/checkout` și `/confirmation`. Starea coșului și a comenzii simulate este păstrată doar în memoria aplicației: navigarea între rute o menține, dar reîncărcarea paginii o resetează. Comanda este simulată în aplicația frontend; nu există endpoint de comandă, procesare de plată sau colectare de date personale la checkout.
+
+`demo-website/index.html` încarcă `/tracker.js` de la backend cu `data-website-id="demo-store"` și `data-api-url="http://localhost:3000/api/events"`. SDK-ul trimite automat `page_view` la încărcare și la schimbările de rută SPA. Magazinul declanșează următoarele evenimente suplimentare:
+
+| Acțiune în magazin                        | Eveniment          |
+| ----------------------------------------- | ------------------ |
+| Deschiderea paginii unui produs           | `product_view`     |
+| Adăugarea produsului în coș               | `add_to_cart`      |
+| Eliminarea produsului din coș             | `remove_from_cart` |
+| Deschiderea checkout-ului cu un coș nevid | `checkout_started` |
+| Confirmarea comenzii simulate             | `purchase`         |
+
+Aceste apeluri transmit numai tipul evenimentului către SDK; ID-ul produsului, cantitatea, valoarea coșului și datele de plată nu sunt incluse. SDK-ul adaugă câmpurile comune descrise în secțiunea Tracking SDK. Dacă scriptul sau backend-ul nu este disponibil, erorile de tracking nu blochează acțiunile din magazin.
+
+Pentru pornirea serviciilor și verificarea manuală a request-urilor în Network, consultă [README-ul magazinului demonstrativ](../demo-website/README.md) și [README-ul backendului](../backend/README.md). O comandă acceptată de collector întoarce `201`; evenimentele persistate alimentează ulterior Navigation Paths, funnel-urile și actualizările live.
 
 ## Reguli de privacy și securitate a colectării
 
@@ -110,6 +188,11 @@ Aceste controale reduc colectarea accidentală de date, dar nu oferă autentific
 
 - SDK: `tracking-sdk/tracker.js`
 - Schema bazei de date: `backend/prisma/schema.prisma`
+- Navigation Paths: `backend/src/navigation/`
+- Funnel-uri standard și configurate: `backend/src/funnels/`
+- Colectare și realtime/SSE: `backend/src/events/` și `backend/src/realtime/`
+- Clientul SSE din dashboard: `dashboard/src/shared/useAnalyticsStream.ts`
+- Magazinul demonstrativ: `demo-website/src/` și `demo-website/index.html`
 - Rute și contract API: `backend/src/` și `backend/src/docs/openapi.ts`
 - Ghid backend: `backend/README.md`
 - Ecranele de integrare și privacy: `dashboard/src/features/privacy/`

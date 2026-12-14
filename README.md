@@ -351,7 +351,7 @@ The following documentation will be maintained throughout development:
 |---|---|
 | `docs/PROJECT_MASTER_PLAN.md` | Detailed project plan, technical contracts, tasks, and responsibilities |
 | `docs/PROJECT_STATUS.md` | Current implementation status and development progress |
-| [`docs/technical-documentation.md`](docs/technical-documentation.md) | Tracking SDK, website integration, database, API, privacy rules, and technical limitations |
+| [`docs/technical-documentation.md`](docs/technical-documentation.md) | Tracking SDK, behavior algorithms, SSE and live analytics, custom endpoints, demo store, database, privacy rules, and technical limitations |
 | `docs/architecture.md` | Technical architecture documentation |
 | `docs/decisions.md` | Technical decisions and their rationale |
 | `contracts/events.md` | Event collection contract |
