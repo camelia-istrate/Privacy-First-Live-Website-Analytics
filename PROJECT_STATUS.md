@@ -329,6 +329,11 @@ M2 — Traffic & Behavior Analytics
   - Fixed the custom-funnel loading state during retries and added regression tests. Corrected CSV formula protection so empty cells remain empty, and updated dashboard test mocks for the custom-funnel API.
   - Dashboard tests (32), demo-website tests (9), and backend tests (136) passed. Dashboard, demo-website, and backend lint/build checks passed; PostgreSQL behavior and SSE verification scripts passed. Vite reports a non-blocking large dashboard chunk warning.
 
+- **M5-P2-02 — Technical Documentation** (P2) — merged into `develop` in PR #70.
+  - Expanded `docs/technical-documentation.md` with the Navigation Paths and Conversion Funnel algorithms, custom funnel endpoints, SSE and Live Activity flow, and the demo storefront routes and event mapping.
+  - Clarified analytics interval semantics, funnel conversion and drop-off rates, API validation behavior, realtime limitations, and the demo store's in-memory cart and simulated checkout.
+  - Updated the documentation catalog in the root README. `git diff --check` passed; no tests were run for this documentation-only change.
+
 ## Next Tasks
 
 - **M5-P1-01 — Backend & SDK Final Testing** (P1) — implemented and verified locally on `feature/backend-sdk-final-testing`; merge pending.
