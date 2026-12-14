@@ -314,6 +314,11 @@ M2 — Traffic & Behavior Analytics
   - Added APIs to list, create, update, and delete configurations, plus date-filtered results using the existing ordered-event funnel algorithm. Kept the default funnel endpoint available.
   - Documented the API in OpenAPI and the backend README. Prisma Client was generated; tests and build were not run.
 
+- **M4-P2-02 — Custom Funnel Builder** (P2) — merged into `develop` in PR #65.
+  - Added a dashboard builder for creating, ordering, editing, and deleting website-scoped funnels with 2–10 event steps.
+  - Connected the selected funnel to the selected website and reporting period; results refresh through the existing SSE hook. Preserved the standard funnel view.
+  - `git diff --check` passed; dashboard tests and build were not run.
+
 ## Next Tasks
 
 - **M5-P1-01 — Backend & SDK Final Testing** (P1) — implemented and verified locally on `feature/backend-sdk-final-testing`; merge pending.
@@ -321,7 +326,7 @@ M2 — Traffic & Behavior Analytics
   - Added SDK tests for initial and SPA page views, privacy-filtered payloads, allowed event types, session reuse and expiration, blocked storage, missing configuration, and collector network failures.
   - All 136 backend tests pass across 17 files, including the 8 new SDK tests. `npm.cmd run build` completed its Prisma Client generation and TypeScript compilation without reported errors.
 
-- **M4-P2-02 — Custom Funnel Builder** (P2) — implement the dashboard UI for choosing ordered event steps, saving a funnel, and viewing its results.
+- **M4-P2-03 — Traffic Simulator** (P2) — add configurable synthetic sessions and journeys that simulate abandonment and conversion for demos and testing.
 
 - **M4-P1-03 — Statistics Export** (P1) — implemented and manually verified on `feature/statistics-export`; merge pending.
   - Added a CSV export to Traffic overview for the selected website and period, including overview totals, daily page views, traffic sources, and up to 100 top pages.
