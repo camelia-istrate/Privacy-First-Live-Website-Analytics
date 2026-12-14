@@ -55,6 +55,9 @@ it('shows ordered stage counts and rates, then reloads for a different period', 
   expect(screen.getByText('Loading conversion funnel')).toBeInTheDocument()
   const table = await screen.findByRole('table')
   expect(
+    screen.getByRole('region', { name: 'Funnel stage table' }),
+  ).toHaveAttribute('tabindex', '0')
+  expect(
     within(table)
       .getAllByRole('cell')
       .map((cell) => cell.textContent),
