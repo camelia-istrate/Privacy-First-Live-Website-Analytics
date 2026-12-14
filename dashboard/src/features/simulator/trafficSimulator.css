@@ -1,0 +1,211 @@
+.traffic-simulator-page {
+  display: grid;
+  gap: 15px;
+}
+
+.simulator-intro,
+.simulator-progress,
+.simulator-journeys {
+  min-height: 0;
+}
+
+.simulator-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(180px, 1fr)) auto;
+  align-items: end;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.simulator-field {
+  display: grid;
+  gap: 7px;
+  color: var(--color-ink);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.simulator-field input {
+  width: 100%;
+  min-width: 0;
+  height: 38px;
+  padding: 0 11px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--color-ink);
+  font: inherit;
+}
+
+.simulator-field input:disabled {
+  background: #f5f7f5;
+  color: var(--color-muted);
+}
+
+.simulator-field small {
+  min-height: 27px;
+  color: var(--color-muted);
+  font-size: 9px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.simulator-actions {
+  display: flex;
+  gap: 8px;
+  padding-bottom: 27px;
+}
+
+.simulator-start-button,
+.simulator-stop-button {
+  min-height: 38px;
+  padding: 8px 13px;
+  border: 1px solid var(--color-green-dark);
+  border-radius: 8px;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.simulator-start-button {
+  background: var(--color-green-dark);
+  color: #fff;
+}
+
+.simulator-start-button:hover:not(:disabled) {
+  background: var(--color-green);
+}
+
+.simulator-stop-button {
+  border-color: #e7caca;
+  background: #fff;
+  color: #a23d3d;
+}
+
+.simulator-start-button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.simulator-progress {
+  display: grid;
+  gap: 14px;
+}
+
+.simulator-progress .content-panel-heading {
+  align-items: flex-start;
+}
+
+.simulator-progress .content-panel-heading p {
+  max-width: 650px;
+  line-height: 1.6;
+}
+
+.simulator-progress-track {
+  height: 9px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #edf1ed;
+}
+
+.simulator-progress-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-green);
+  transition: width 180ms ease-out;
+}
+
+.simulator-progress-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--color-muted);
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.simulator-progress-meta code {
+  overflow-wrap: anywhere;
+  color: var(--color-ink);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 9px;
+  font-weight: 400;
+}
+
+.simulator-website-badge {
+  flex: 0 0 auto;
+  padding: 6px 9px;
+  border-radius: 7px;
+  background: var(--color-green-soft);
+  color: var(--color-green-dark);
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.simulator-error,
+.simulator-note {
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.simulator-error {
+  color: #a23d3d;
+}
+
+.simulator-note {
+  color: var(--color-green-dark);
+}
+
+.simulator-journeys ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin: 15px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.simulator-journeys li {
+  display: grid;
+  gap: 5px;
+  padding: 11px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+
+.simulator-journeys li strong {
+  color: var(--color-ink);
+  font-size: 10px;
+}
+
+.simulator-journeys li span {
+  color: var(--color-muted);
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+@media (max-width: 800px) {
+  .simulator-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .simulator-actions {
+    grid-column: 1 / -1;
+    padding-bottom: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .simulator-controls,
+  .simulator-journeys ul {
+    grid-template-columns: 1fr;
+  }
+
+  .simulator-actions {
+    flex-direction: column;
+  }
+}
