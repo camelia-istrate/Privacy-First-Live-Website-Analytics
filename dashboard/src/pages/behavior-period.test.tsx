@@ -41,6 +41,14 @@ it.each(pages)(
     })
     const fetch = vi
       .fn()
+      .mockImplementation((input: RequestInfo | URL, init?: RequestInit) => {
+        if (new URL(String(input)).pathname === '/api/funnels') {
+          return Promise.resolve(Response.json({ success: true, data: [] }))
+        }
+        return fetchAnalytics(input, init)
+      })
+    const fetchAnalytics = vi
+      .fn()
       .mockReturnValueOnce(previous)
       .mockResolvedValueOnce(Response.json({ success: true, data: empty }))
     vi.stubGlobal('fetch', fetch)
@@ -50,7 +58,7 @@ it.each(pages)(
       target: { value: '24h' },
     })
     expect(await screen.findByText(emptyTitle)).toBeInTheDocument()
-    expect(fetch.mock.calls[0][1].signal.aborted).toBe(true)
+    expect(fetchAnalytics.mock.calls[0][1].signal.aborted).toBe(true)
 
     await act(async () => {
       resolvePrevious(Response.json({ success: true, data: stale }))
@@ -83,6 +91,14 @@ it.each(pages)(
     })
     const fetch = vi
       .fn()
+      .mockImplementation((input: RequestInfo | URL, init?: RequestInit) => {
+        if (new URL(String(input)).pathname === '/api/funnels') {
+          return Promise.resolve(response([]))
+        }
+        return fetchAnalytics(input, init)
+      })
+    const fetchAnalytics = vi
+      .fn()
       .mockImplementationOnce(() => Promise.resolve(response(empty)))
       .mockImplementationOnce(() => Promise.resolve(response(stale)))
       .mockReturnValueOnce(pending)
@@ -113,7 +129,7 @@ it.each(pages)(
       notify()
       await vi.advanceTimersByTimeAsync(200)
     })
-    expect(fetch).toHaveBeenCalledTimes(3)
+    expect(fetchAnalytics).toHaveBeenCalledTimes(3)
     expect(screen.getByText(visibleValue)).toBeInTheDocument()
     await act(async () => {
       notify()
@@ -121,7 +137,7 @@ it.each(pages)(
       source.dispatchEvent(new Event('open'))
       await vi.advanceTimersByTimeAsync(200)
     })
-    expect(fetch).toHaveBeenCalledTimes(3)
+    expect(fetchAnalytics).toHaveBeenCalledTimes(3)
 
     await act(async () => {
       finishRefresh(response(stale))
@@ -129,10 +145,10 @@ it.each(pages)(
     await act(async () => {
       await vi.advanceTimersByTimeAsync(200)
     })
-    expect(fetch).toHaveBeenCalledTimes(4)
+    expect(fetchAnalytics).toHaveBeenCalledTimes(4)
     expect(screen.getByText(emptyTitle)).toBeInTheDocument()
 
-    for (const [address] of fetch.mock.calls.slice(2)) {
+    for (const [address] of fetchAnalytics.mock.calls.slice(2)) {
       const url = new URL(String(address))
       expect(url.pathname).toBe(`/api/analytics/${endpoint}`)
       expect(url.searchParams.get('websiteId')).toBe('demo-store')
@@ -145,7 +161,7 @@ it.each(pages)(
     act(notify)
     unmount()
     await vi.advanceTimersByTimeAsync(200)
-    expect(fetch).toHaveBeenCalledTimes(4)
+    expect(fetchAnalytics).toHaveBeenCalledTimes(4)
     expect(source.close).toHaveBeenCalledOnce()
   },
 )

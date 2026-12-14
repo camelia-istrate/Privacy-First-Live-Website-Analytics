@@ -26,7 +26,7 @@ it('shows ordered stage counts and rates, then reloads for a different period', 
     { eventType: 'checkout_started', sessions: 2, dropOffRate: 100 / 3 },
     { eventType: 'purchase', sessions: 1, dropOffRate: 50 },
   ]
-  const fetch = vi
+  const analyticsFetch = vi
     .fn()
     .mockResolvedValueOnce(
       Response.json({ success: true, data: { steps, conversionRate: 20 } }),
@@ -44,6 +44,11 @@ it('shows ordered stage counts and rates, then reloads for a different period', 
         },
       }),
     )
+  const fetch = vi.fn((input: RequestInfo | URL, init?: RequestInit) =>
+    new URL(String(input)).pathname === '/api/funnels'
+      ? Promise.resolve(Response.json({ success: true, data: [] }))
+      : analyticsFetch(input, init),
+  )
   vi.stubGlobal('fetch', fetch)
   render(<ConversionFunnelsPage />)
 
@@ -59,7 +64,7 @@ it('shows ordered stage counts and rates, then reloads for a different period', 
     target: { value: '24h' },
   })
   expect(await screen.findByText('No funnel activity')).toBeInTheDocument()
-  const url = new URL(String(fetch.mock.calls[1][0]))
+  const url = new URL(String(analyticsFetch.mock.calls[1][0]))
   expect(url.pathname).toBe('/api/analytics/funnel')
   expect(
     Date.parse(url.searchParams.get('to')!) -
@@ -68,20 +73,25 @@ it('shows ordered stage counts and rates, then reloads for a different period', 
 })
 
 it('can retry a failed request and displays a real zero rate', async () => {
+  const analyticsFetch = vi
+    .fn()
+    .mockRejectedValueOnce(new Error('offline'))
+    .mockResolvedValueOnce(
+      Response.json({
+        success: true,
+        data: {
+          steps: [{ eventType: 'page_view', sessions: 1, dropOffRate: null }],
+          conversionRate: 0,
+        },
+      }),
+    )
   vi.stubGlobal(
     'fetch',
-    vi
-      .fn()
-      .mockRejectedValueOnce(new Error('offline'))
-      .mockResolvedValueOnce(
-        Response.json({
-          success: true,
-          data: {
-            steps: [{ eventType: 'page_view', sessions: 1, dropOffRate: null }],
-            conversionRate: 0,
-          },
-        }),
-      ),
+    vi.fn((input: RequestInfo | URL, init?: RequestInit) =>
+      new URL(String(input)).pathname === '/api/funnels'
+        ? Promise.resolve(Response.json({ success: true, data: [] }))
+        : analyticsFetch(input, init),
+    ),
   )
   render(<ConversionFunnelsPage />)
 
