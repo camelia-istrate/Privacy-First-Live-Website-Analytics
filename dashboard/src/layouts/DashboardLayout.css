@@ -66,7 +66,7 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 3px solid
 .dashboard-footer { display: flex; justify-content: space-between; gap: 20px; padding: 17px 43px; border-top: 1px solid var(--color-border); color: #9aa39f; font-size: 9px; }
 
 .page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 30px; }
-.page-heading-copy { max-width: 600px; }
+.page-heading-copy { min-width: 0; max-width: 600px; }
 .page-kicker { margin: 0 0 8px; color: var(--color-green); font-size: 9px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; }
 .page-title { margin: 0; color: var(--color-ink); font-family: var(--font-display); font-size: clamp(24px, 3vw, 32px); font-weight: 700; letter-spacing: -1.2px; line-height: 1.2; }
 .page-description { margin: 9px 0 0; color: var(--color-muted); font-size: 12px; line-height: 1.7; }
@@ -120,8 +120,10 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 3px solid
   .dashboard-footer { padding: 14px 17px; }
 }
 @media (max-width: 560px) {
-  .page-heading { align-items: flex-start; flex-direction: column; gap: 16px; }
-  .period-filter { width: 100%; }
+  .page-heading { width: 100%; min-width: 0; align-items: flex-start; flex-direction: column; gap: 16px; }
+  .page-heading-copy { width: 100%; max-width: 100%; }
+  .page-description { max-width: 100%; overflow-wrap: anywhere; }
+  .period-filter { width: 100%; min-width: 0; }
   .stat-grid { grid-template-columns: 1fr; gap: 9px; }
   .stat-card { min-height: 112px; }
   .dashboard-footer { flex-direction: column; gap: 5px; }

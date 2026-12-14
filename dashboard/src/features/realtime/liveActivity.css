@@ -1,6 +1,29 @@
 .live-connection {
-  color: var(--color-green-dark);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-muted);
   font-size: 13px;
+}
+
+.live-connection[data-status='connecting'] {
+  color: #80621f;
+}
+
+.live-connection[data-status='connected'] {
+  color: var(--color-green-dark);
+}
+
+.live-connection[data-status='disconnected'] {
+  color: #a23d3d;
+}
+
+.live-connection-indicator {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: currentColor;
 }
 
 .live-panel {

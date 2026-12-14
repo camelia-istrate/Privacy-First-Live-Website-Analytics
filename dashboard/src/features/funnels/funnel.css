@@ -10,8 +10,21 @@
 
 .funnel-table {
   width: 100%;
+  min-width: 480px;
   border-collapse: collapse;
   font-size: 13px;
+}
+
+.funnel-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.funnel-table-scroll:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--color-green);
+  outline-offset: 3px;
 }
 
 .funnel-table th,

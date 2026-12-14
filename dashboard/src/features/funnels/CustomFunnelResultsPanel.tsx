@@ -105,24 +105,31 @@ export default function CustomFunnelResultsPanel({
             </BarChart>
           </ResponsiveContainer>
         </div>
-        <table className="funnel-table">
-          <thead>
-            <tr>
-              <th scope="col">Stage</th>
-              <th scope="col">Sessions</th>
-              <th scope="col">Drop-off from previous stage</th>
-            </tr>
-          </thead>
-          <tbody>
-            {steps.map(({ position, label, sessions, dropOffRate }) => (
-              <tr key={position}>
-                <th scope="row">{label}</th>
-                <td>{sessions.toLocaleString()}</td>
-                <td>{formatRate(dropOffRate)}</td>
+        <div
+          className="funnel-table-scroll"
+          role="region"
+          aria-label="Funnel stage table"
+          tabIndex={0}
+        >
+          <table className="funnel-table">
+            <thead>
+              <tr>
+                <th scope="col">Stage</th>
+                <th scope="col">Sessions</th>
+                <th scope="col">Drop-off from previous stage</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {steps.map(({ position, label, sessions, dropOffRate }) => (
+                <tr key={position}>
+                  <th scope="row">{label}</th>
+                  <td>{sessions.toLocaleString()}</td>
+                  <td>{formatRate(dropOffRate)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </section>
     </div>
   )

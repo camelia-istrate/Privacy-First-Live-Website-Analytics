@@ -83,7 +83,8 @@ export default function LiveActivityPanel() {
 
   return (
     <>
-      <p className="live-connection" role="status">
+      <p className="live-connection" data-status={status} role="status">
+        <span className="live-connection-indicator" aria-hidden="true" />
         {connectionLabels[status]}
       </p>
       {result === undefined ? (

@@ -55,6 +55,10 @@ it('loads activity, groups updates, refreshes on reconnect and expires data on t
   vi.stubGlobal('fetch', fetch)
   const { unmount } = render(<LiveActivityPanel />)
   expect(screen.getByText('Loading live activity')).toBeInTheDocument()
+  expect(screen.getByText('Connecting to live updates')).toHaveAttribute(
+    'data-status',
+    'connecting',
+  )
   await act(async () => {})
   expect(screen.getByText('No recent activity')).toBeInTheDocument()
   expect(new URL(String(fetch.mock.calls[0][0])).pathname).toBe(
@@ -76,12 +80,20 @@ it('loads activity, groups updates, refreshes on reconnect and expires data on t
   })
   expect(fetch).toHaveBeenCalledTimes(2)
   expect(screen.getByText('Live updates connected')).toBeInTheDocument()
+  expect(screen.getByText('Live updates connected')).toHaveAttribute(
+    'data-status',
+    'connected',
+  )
   expect(screen.getByText('/products')).toBeInTheDocument()
 
   act(() => {
     source.dispatchEvent(new Event('error'))
   })
   expect(screen.getByText('Live updates disconnected')).toBeInTheDocument()
+  expect(screen.getByText('Live updates disconnected')).toHaveAttribute(
+    'data-status',
+    'disconnected',
+  )
   await act(async () => {
     source.dispatchEvent(new Event('open'))
     await vi.advanceTimersByTimeAsync(200)
