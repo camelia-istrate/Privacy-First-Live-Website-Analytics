@@ -339,41 +339,37 @@ M5 — Testing & Final Delivery
   - Added distinct visual states for the live connection, improved narrow-screen page heading and filter sizing, and made funnel tables horizontally scrollable and keyboard-accessible.
   - All 32 dashboard tests passed; dashboard lint and build passed. Vite reports a non-blocking large dashboard chunk warning.
 
-## Next Tasks
-
-- **M5-P1-01 — Backend & SDK Final Testing** (P1) — implemented and verified locally on `feature/backend-sdk-final-testing`; merge pending.
+- **M5-P1-01 — Backend & SDK Final Testing** (P1) — merged into `develop` in PR #64.
   - Existing backend tests cover the Event Collector, Session Management, Traffic Analytics, Privacy Management, and serving `/tracker.js`.
   - Added SDK tests for initial and SPA page views, privacy-filtered payloads, allowed event types, session reuse and expiration, blocked storage, missing configuration, and collector network failures.
-  - All 136 backend tests pass across 17 files, including the 8 new SDK tests. `npm.cmd run build` completed its Prisma Client generation and TypeScript compilation without reported errors.
+  - All 136 backend tests passed across 17 files, including the 8 new SDK tests. `npm.cmd run build` completed Prisma Client generation and TypeScript compilation without reported errors.
 
-- **M5-P1-02 — Technical Documentation** (P1) — documented locally on `feature/technical-documentation`; merge pending.
+- **M5-P1-02 — Technical Documentation** (P1) — merged into `develop` in PR #67.
   - Added `docs/technical-documentation.md` covering the Tracking SDK and website integration, database models, custom API endpoints, privacy rules, and technical limitations.
-  - Linked the technical documentation from the root README and backend README.
-  - The user ran the application test suites in separate terminals; results were not reported here. No tests were run as part of this documentation change.
+  - Linked the technical documentation from the root README and backend README. No tests were run for this documentation change.
 
-- **M5-P1-03 — Traffic & Privacy UI Review** (P1) — implemented and manually verified locally on `feature/traffic-privacy-ui-review`; merge pending.
+- **M5-P1-03 — Traffic & Privacy UI Review** (P1) — merged into `develop` in PR #68.
   - Reviewed the Traffic Overview, Top Pages, Traffic Sources, Privacy Center, and Website Integration pages, including displayed statistics, period filters, responsive layouts, and loading, error, and empty states.
-  - Updated the page views chart to show a data point when the selected interval contains only one daily value.
-  - The user manually verified the UI and confirmed that everything works as expected.
+  - Updated the page views chart to show a data point when the selected interval contains only one daily value. The UI was manually verified.
 
-- **M4-P2-02 — Custom Funnel Builder** (P2) — implement the dashboard UI for choosing ordered event steps, saving a funnel, and viewing its results.
-- **M4-C-01 — Authentication & Authorization Decision** (P1 and P2) — decide whether independent owners are in scope; if so, design authentication, authorization, and data isolation before presenting multi-website support as secure multi-tenancy.
+- **M4-P1-03 — Statistics Export** (P1) — merged into `develop` in PR #62.
+  - Added a CSV export to Traffic Overview for the selected website and period, including overview totals, daily page views, traffic sources, and up to 100 top pages.
+  - The CSV contains aggregated statistics and filter metadata; it excludes session identifiers and raw events. Text fields are escaped and protected against spreadsheet formula interpretation.
+  - Manually verified the download. All 30 dashboard tests passed and the production build succeeded; Vite reported a non-blocking large-chunk warning.
 
-- **M4-C-02 — Extensions Integration** (P1 and P2) — integrate and review the optional extensions for compatibility with the MVP, privacy impact, and documentation.
+- **M4-P1-02 — Website Management UI** (P1) — merged into `develop` in PR #61.
+  - Added website listing and hostname registration, with refresh, error, and empty states. The header selector loads registered websites and persists the selection.
+  - Connected the selected website to analytics requests and SSE subscriptions. Website Integration generates the snippet for the selected website.
+  - Manually verified listing and creation, selecting a new website, zero-activity analytics, and the matching `data-website-id`. Dashboard tests (30), lint, and build passed; Vite reported a non-blocking large-chunk warning.
 
-- **M4-P1-03 — Statistics Export** (P1) — implemented and manually verified on `feature/statistics-export`; merge pending.
-  - Added a CSV export to Traffic overview for the selected website and period, including overview totals, daily page views, traffic sources, and up to 100 top pages.
-  - CSV contains aggregated statistics and filter metadata; it excludes session identifiers and raw events. Text fields are escaped for CSV and protected against spreadsheet formula interpretation.
-  - Manually verified that the dashboard downloads the CSV successfully. All 30 dashboard tests pass and the production build succeeds; Vite reports a non-blocking large-chunk warning.
+- **M4-C-01 — Authentication & Authorization Decision** (shared) — completed jointly by P1 and P2.
+- **M4-C-02 — Extensions Integration** (shared) — completed jointly by P1 and P2.
+
+- **M3-C-01 — Complete MVP Integration** (shared) — completed jointly by P1 and P2.
 
 - **M4-P1-01 — Website Management API** (P1) — merged into `develop` in PR #59; API exercised during M4-P1-02 manual verification.
   - Added `GET /api/websites` and `POST /api/websites` with hostname validation, lowercase normalization, and generated domain-based IDs with a random suffix.
   - Registered the routes in Express and documented the endpoints in OpenAPI and the backend README. The existing Prisma `Website` model supports the API, so no database migration was needed.
   - Website listing and creation were manually verified through the dashboard during M4-P1-02.
 
-- **M4-P1-02 — Website Management UI** (P1) — implemented locally on `feature/website-management-ui`; verification complete, merge pending.
-  - Added the Website Management page with website listing, hostname registration, and refresh/error/empty states. The header selector loads registered websites and persists the selected website.
-  - Connected the selected website to traffic, navigation, funnel, and live analytics requests and SSE subscriptions. Website Integration now generates the snippet for the selected website.
-  - Manually verified website listing and creation, selecting a new website, zero-activity analytics without errors, and the matching `data-website-id` in the generated script. Dashboard tests (30), lint, and build passed; Vite reports a non-blocking large-chunk warning.
-
-- **M3-C-01 — Complete MVP Integration** (P1 and P2) — verify live updates, privacy controls, sessions, and connection interruption across the full stack.
+## Next Tasks
