@@ -77,7 +77,7 @@ M5 — Testing & Final Delivery
   - Added 4 unit tests; all pass. Backend build succeeds.
   - Formatted the new session service and test files.
 
-- **M1-P1-03 — Event Collector API** (P1) — implementation complete locally on `feature/event-collector`;
+- **M1-P1-03 — Event Collector API** (P1) — merged into `develop` in PR #18.
   - Added `POST /api/events` with Zod validation, website existence checks, session creation or update, and event persistence through Prisma.
   - Uses a database transaction for session and event changes; rejects duplicate event IDs and session/website conflicts.
   - Added standardized HTTP responses and documented the endpoint and payload in Swagger.
@@ -85,28 +85,28 @@ M5 — Testing & Final Delivery
   - Added 9 tests for the event service and route. The full backend suite passes: 24 tests across 5 files.
   - Lint, formatting check, and backend build pass.
 
-- **M1-P1-04 — Tracking SDK Foundation** — implemented on `feature/tracking-sdk`.
+- **M1-P1-04 — Tracking SDK Foundation** (P1) — merged into `develop` in PR #19.
   - Added a vanilla JavaScript tracker with script-based configuration.
   - Generates event and session UUIDs through the Web Crypto API.
   - Stores the session in `sessionStorage` and creates a new one after 30 minutes of inactivity.
   - Sends events to `POST /api/events` and handles tracking errors without interrupting the host website.
   - Added the proposed SDK script tag to the demo website; serving the script and end-to-end integration will be completed in M1-P1-07.
 
-- **M1-P1-05 — Automatic Page View Tracking** — implemented locally on `feature/page-view-tracking`.
+- **M1-P1-05 — Automatic Page View Tracking** (P1) — merged into `develop` in PR #24.
   - Added automatic `page_view` tracking for the initial page load and SPA route changes.
   - Normalizes paths and prevents duplicate page views for the same route.
   - Verified in the browser that the initial page and route changes generate the expected events.
   - Back/forward navigation and backend persistence have not been verified yet.
   - Verified in the browser that the initial page, SPA route changes, and back/forward navigation generate the expected events.
 
-- **M1-P1-06 — Referrer & Privacy Filtering** (P1) — implemented on `feature/referrer-tracking`.
+- **M1-P1-06 — Referrer & Privacy Filtering** (P1) — merged into `develop` in PR #26.
   - Tracks only the external referrer hostname; ignores same-host referrers and does not send the full referrer URL.
   - Sends the normalized pathname without query parameters or fragments.
   - Preserves the initial referrer for the session; later events do not overwrite it.
   - Added tests for accepting a referrer domain and preserving the initial session referrer.
   - Backend test suite passes: 26 tests across 5 files. Backend build passes.
 
-- **M1-P1-07 — SDK Distribution & Collection Tests** (P1) — implemented locally on `feature/sdk-distribution`.
+- **M1-P1-07 — SDK Distribution & Collection Tests** (P1) — merged into `develop` in PR #27.
   - Added `GET /tracker.js` to serve the Tracking SDK from the backend.
   - Added a Supertest check for the SDK route and its JavaScript response.
   - Verified in the browser that the demo website loads the SDK and that `page_view` and `add_to_cart` events are accepted with HTTP 201 responses.
@@ -156,42 +156,42 @@ M5 — Testing & Final Delivery
   - An invalid event payload returned HTTP 400 (`VALIDATION_ERROR`); PostgreSQL contained no event or session for its IDs.
   - Marked Milestone 1 complete; work moves to Milestone 2.
 
-- **M2-P1-01 — Traffic Overview API** (P1) — implemented locally on `feature/traffic-overview-api`.
+- **M2-P1-01 — Traffic Overview API** (P1) — merged into `develop` in PR #34.
   - Added `GET /api/analytics/overview` with website and date filters; returns page view and session counts for the selected interval.
   - Documented the endpoint in Swagger and the backend README.
   - Added two service tests for the counts and empty results. All 55 backend tests pass; lint, build, and Prettier checks for the task files pass.
   - Verified the endpoint through Podman Compose.
 
-- **M2-P1-02 — Page Views Over Time API** (P1) — implementat local pe `feature/pageviews-analytics`.
+- **M2-P1-02 — Page Views Over Time API** (P1) — merged into `develop` in PR #35.
   - Adăugat `GET /api/analytics/pageviews`, cu filtrele comune `websiteId`, `from` și `to`.
   - Agregă page views pe zile UTC, completează zilele fără evenimente cu zero și returnează rezultatele cronologic.
   - Documentat endpointul în OpenAPI și în backend README.
   - Adăugate teste pentru agregare, intervale fără evenimente, filtre și răspunsurile rutei. Toate verificările backendului trec.
 
-- **M2-P1-03 — Top Pages API** (P1) — implemented locally on `feature/top-pages-analytics`.
+- **M2-P1-03 — Top Pages API** (P1) — merged into `develop` in PR #36.
   - Added `GET /api/analytics/pages` with `websiteId`, `from`, `to`, and `limit` filters (`10` by default; accepts values from `1` to `100`).
   - Groups `page_view` events by path and sorts them by page view count in descending order.
   - Documented the endpoint in OpenAPI and the backend README.
   - Added service and route tests. All 76 backend tests pass; lint and build pass.
 
-- **M2-P1-04 — Referrer Analytics API** (P1) — implemented locally on `feature/referrer-analytics`.
+- **M2-P1-04 — Referrer Analytics API** (P1) — merged into `develop` in PR #37.
   - Added `GET /api/analytics/referrers` with the shared `websiteId`, `from`, and `to` filters.
   - Groups sessions by referrer domain, labels null domains as `Direct / Unknown`, and returns session counts with percentages.
   - Documented the endpoint in OpenAPI and the backend README.
   - Added service and route tests. All 85 backend tests pass.
 
-- **M2-P1-05 — Traffic Overview UI** (P1) — implemented locally on `feature/traffic-dashboard`.
+- **M2-P1-05 — Traffic Overview UI** (P1) — merged into `develop` in PR #38.
   - Connected the dashboard to the traffic overview and page views APIs for the selected period.
   - Added traffic statistic cards, a daily page views chart, and loading, error, and empty states.
   - Added dashboard tests for loading, displayed data, period changes, retry, and empty results. All 5 dashboard tests pass; the dashboard build passes.
 
-- **M2-P1-06 — Top Pages & Traffic Sources UI** (P1) — implemented locally on `feature/traffic-sources-ui`.
+- **M2-P1-06 — Top Pages & Traffic Sources UI** (P1) — merged into `develop` in PR #39.
   - Connected the Top Pages and Traffic Sources pages to the `/api/analytics/pages` and `/api/analytics/referrers` endpoints, using the shared period filters.
   - Added a popular pages table and a traffic sources distribution chart, with loading, error, and empty states.
   - Added tests for displayed data, loading and empty states, period changes, and retry behavior. All 11 dashboard tests pass.
   - The dashboard build passes.
 
-- **M2-P1-07 — Traffic Analytics Testing** (P1) — implemented locally on `test/traffic-analytics`.
+- **M2-P1-07 — Traffic Analytics Testing** (P1) — merged into `develop` in PR #40.
   - Added backend route and service tests for overview filters, synthetic traffic counts, top pages, and referrer analytics.
   - Added a PostgreSQL verification script that checks overview, daily page views, top pages, referrers, and an empty interval against the shared synthetic dataset.
   - Refactored the synthetic seed to use the shared dataset generator.
@@ -240,33 +240,33 @@ M5 — Testing & Final Delivery
 
 ## Milestone 3
 
-- **M3-P1-01 — Privacy Validation Review** (P1) — implemented locally on `feature/privacy-hardening`.
+- **M3-P1-01 — Privacy Validation Review** (P1) — merged into `develop` in PR #41.
   - Strengthened path validation to reject email addresses and phone numbers, including percent-encoded values; malformed encoding is also rejected.
   - Validates referrer hostnames, rejects contact details, and normalizes hostnames to lowercase.
   - Limits JSON payloads to 8 KB; oversized payloads receive HTTP 413 without exposing their contents.
   - The SDK now sends only the allowed event types. Updated the API documentation and backend README.
   - Backend tests, lint, and build passed.
 
-- **M3-P1-03 — Collector Security** (P1) — implemented locally on `feature/collector-security`.
+- **M3-P1-03 — Collector Security** (P1) — merged into `develop` in PR #43.
   - Added an in-process limit of 120 event requests per minute per client IP and a standardized `429 RATE_LIMIT_EXCEEDED` response.
   - Kept CORS restricted to the local dashboard and demo origins, retained the 8 KB JSON limit, and added a standardized response for malformed JSON.
   - Confirmed the collector checks that `websiteId` exists; documented that this and CORS are not event authentication.
   - Updated OpenAPI and backend setup notes; added rate limit, CORS, and malformed JSON tests. Tests have not been run.
-- **M3-P1-02 — Data Retention** (P1) — implemented locally on `feature/data-retention`; manual cleanup verified.
+- **M3-P1-02 — Data Retention** (P1) — merged into `develop` in PR #42; manual cleanup verified.
   - Added configurable retention with a 90-day default, startup plus daily cleanup, and a manual `db:cleanup` command.
   - Events expire based on server-side `receivedAt`; old sessions are deleted after their expired events are removed and no events remain.
 
-- **M3-P1-04 — Privacy Status & Audit API** (P1) — implemented and verified locally on `feature/privacy-audit`.
+- **M3-P1-04 — Privacy Status & Audit API** (P1) — merged into `develop` in PR #44.
   - Added `GET /api/privacy/status` for the effective retention period, allowed event types, payload limit, and path/referrer privacy rules.
   - Added `GET /api/privacy/audit` with in-memory accepted (`201`) and rejected (`4xx`) collector request counts. The counters reset on backend restart and store no payloads.
   - Documented both endpoints in OpenAPI and the backend README. Manual endpoint checks passed; all 105 backend tests passed and the TypeScript build completed without visible errors.
 
-- **M3-P1-05 — Privacy Center & Integration UI** (P1) — implemented locally on `feature/privacy-center`.
+- **M3-P1-05 — Privacy Center & Integration UI** (P1) — merged into `develop` in PR #51.
   - Replaced the dashboard placeholders with a Privacy Center backed by the status and audit APIs, showing retention, allowed event types, active path/referrer rules, payload size, and aggregate collector counters.
   - Added an integration page with an editable website ID, generated tracker snippet, copy action, and setup instructions based on the configured API URL.
   - Added dashboard tests for privacy data, unavailable audit counters, and integration script copying. All 20 dashboard tests passed; dashboard lint and build passed. Vite reports a non-blocking bundle-size warning above 500 kB.
 
-- **M3-P1-07 — Privacy & Security Testing** (P1) — implemented locally on `test/privacy-security`.
+- **M3-P1-07 — Privacy & Security Testing** (P1) — merged into `develop` in PR #56.
   - Added tests for personal data and extra fields rejected before database transactions, retention boundaries and session cleanup filters, safe error responses/logs, and POST-only rate limiting.
   - Added `db:verify:privacy-security` to verify rejected payloads leave no event or session records in PostgreSQL, valid event persistence contains only allowed fields, and sensitive values do not appear in responses or logs.
   - All 128 backend tests passed. The PostgreSQL privacy/security verification passed.
